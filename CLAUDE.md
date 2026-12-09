@@ -43,7 +43,8 @@ src/lib/
 src/styles/globals.css     tokens and card styles from the artifact
 public/                    logo-light.png, logo-dark.png (wordmark fallback if missing)
 scripts/screenshots.ts     app vs artifact screenshots, light and dark (Playwright)
-tests/                     unit and e2e
+tests/                     unit (Vitest + Azurite) and e2e
+docker-compose.yml         Azurite for local development
 infra/                     Bicep / az CLI, run once by hand
 Dockerfile
 ```
@@ -52,6 +53,8 @@ Dockerfile
 
 - `npm run dev` / `npm run build` / `npm start`
 - `npm run typecheck`, `npm run lint`
+- `npm test`: Vitest. Starts its own in-memory Azurite on a free port with a random key; no Docker needed.
+- Local storage for `npm run dev`: `docker compose up azurite` or `npm run storage:dev`, with `STORAGE_EMULATOR=true` (copy `.env.example` to `.env.local`).
 - `npm run screenshots`: with the app running on :3000, writes app and artifact PNGs to `screenshots/` (git-ignored) for side-by-side comparison. Run it after any UI change.
 
 ## Roles and permissions

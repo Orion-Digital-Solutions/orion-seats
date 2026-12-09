@@ -24,14 +24,20 @@ export async function requireUser(): Promise<User> {
   return user;
 }
 
-/** For server components: the user, or a redirect to /signin. */
-export async function requirePageUser(): Promise<User> {
+/**
+ * For server components: the user, or a redirect to /signin.
+ * Until the welcome page is dismissed, every page except /welcome redirects there.
+ */
+export async function requirePageUser(opts: { allowUnonboarded?: boolean } = {}): Promise<User> {
+  let user: User;
   try {
-    return await requireUser();
+    user = await requireUser();
   } catch (err) {
     if (err instanceof HttpError && err.status === 401) redirect('/signin');
     throw err;
   }
+  if (!user.onboarded && !opts.allowUnonboarded) redirect('/welcome');
+  return user;
 }
 
 /** Wraps a route handler: maps known errors to JSON responses, hides the rest. */

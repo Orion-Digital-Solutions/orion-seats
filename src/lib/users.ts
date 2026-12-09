@@ -8,7 +8,8 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { InviteSchema, UserSchema } from './schemas';
-import { deleteBlob, getJson, PreconditionFailedError, putJson, updateJson } from './storage';
+import { HttpError } from './errors';
+import { deleteBlob, getJson, NO_CHANGE, PreconditionFailedError, putJson, updateJson } from './storage';
 import type { Role, User } from './types';
 
 export interface Identity {
@@ -94,4 +95,16 @@ export function invalidateUser(oid: string): void {
 /** Tests only. */
 export function clearUserCache(): void {
   cache.clear();
+}
+
+/** Welcome page dismissed. Idempotent; updateJson because the super admin may be editing this user. */
+export async function markOnboarded(oid: string): Promise<User> {
+  const res = await updateJson<User>(userPath(oid), (cur) => {
+    if (!cur) throw new HttpError(401, 'Your account is not set up. Sign in again.');
+    const user = UserSchema.parse(cur);
+    return user.onboarded ? NO_CHANGE : { ...user, onboarded: true };
+  });
+  const user = res.data as User;
+  cache.set(oid, { user, until: Date.now() + CACHE_MS });
+  return user;
 }

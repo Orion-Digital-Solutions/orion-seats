@@ -37,13 +37,15 @@ src/app/
   welcome/page.tsx         first-use page
   admin/users/page.tsx     super admin only
   api/                     route handlers (see the API table in plan.md)
-src/components/            EventCard, SeatDots, EventDialog, Organizer (toggle + context), OrganizerPanel, Chips, Toast
+src/components/            EventCard, SeatDots, EventDialog, Organizer (toggle + context), OrganizerPanel, Chips, Toast,
+                           WelcomeClient, AdminUsers
 src/auth.config.ts         edge-safe Auth.js config (Entra provider, middleware gate, jwt/session)
 src/auth.ts                Auth.js instance, signIn hook, dev login provider
 src/middleware.ts          signed-out pages → /signin, signed-out /api → 401
 src/lib/
-  users.ts                 provisionUser (first login), getUser (30 s cache)
-  http.ts                  requireUser(), requirePageUser(), route() error mapping
+  users.ts                 provisionUser (first login), getUser (30 s cache), markOnboarded
+  admin.ts                 listAccounts, inviteAccount, cancelInvite, changeRole, removeUser (last-super-admin guard)
+  http.ts                  requireUser(), requirePageUser() (→ /welcome until onboarded), route() error mapping
   dev-login.ts             DEV_LOGIN rules and dev identities
   events.ts                getHomeData, createEvent, updateEvent, deleteEvent (rules + can())
   errors.ts                HttpError

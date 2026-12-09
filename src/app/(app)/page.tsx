@@ -14,7 +14,11 @@ export default async function HomePage() {
   return (
     <OrganizerProvider>
       <div className="wrap">
-        <Header userName={user.name} actions={can(user, 'organizer.panel') ? <OrganizerToggle /> : null} />
+        <Header
+          userName={user.name}
+          actions={can(user, 'organizer.panel') ? <OrganizerToggle /> : null}
+          adminLink={can(user, 'users.manage')}
+        />
         <HomeClient initialData={initialData} />
       </div>
     </OrganizerProvider>

@@ -41,6 +41,15 @@ describe('requireUser', () => {
     authMock.mockResolvedValue(null);
     await expect(requirePageUser()).rejects.toThrow('REDIRECT /signin');
   });
+
+  it('requirePageUser sends a user who has not onboarded to /welcome, except on /welcome', async () => {
+    authMock.mockResolvedValue({ user: { oid: 'o1', email: 'x' } });
+    getUserMock.mockResolvedValue({ ...user, onboarded: false });
+    await expect(requirePageUser()).rejects.toThrow('REDIRECT /welcome');
+    await expect(requirePageUser({ allowUnonboarded: true })).resolves.toMatchObject({ onboarded: false });
+    getUserMock.mockResolvedValue(user);
+    await expect(requirePageUser()).resolves.toEqual(user);
+  });
 });
 
 describe('route()', () => {

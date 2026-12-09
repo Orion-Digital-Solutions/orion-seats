@@ -143,7 +143,8 @@ Every route handler starts with `requireUser()` (401 if signed out), then `can(.
 | `/api/events/{id}/attendees/{uid}` | DELETE | team owner, super admin | Remove an attendee |
 | `/api/export/attendees` | GET | team members, super admin | CSV, limited to events the user may manage |
 | `/api/admin/users` | GET, POST | super admin | List users; create an invite with email and role |
-| `/api/admin/users/{oid}` | PATCH, DELETE | super admin | Change role; remove user |
+| `/api/admin/users/{oid}` | PATCH, DELETE | super admin | Change role; remove user (frees their upcoming seats) |
+| `/api/admin/invites/{key}` | DELETE | super admin | Cancel a pending invite |
 
 Server rules that must hold regardless of what the client sends:
 

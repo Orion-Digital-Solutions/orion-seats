@@ -91,7 +91,13 @@ async function main() {
     const app = await ctx.newPage();
     await app.goto(`${APP_URL}/signin`);
     await app.getByRole('button', { name: 'Regular user', exact: true }).click();
-    await app.waitForURL(`${APP_URL}/`);
+    // First sign-in lands on the welcome page: dismiss it.
+    await app.waitForURL((u) => u.pathname === '/' || u.pathname === '/welcome');
+    await app.waitForLoadState('networkidle'); // sign-in passes through / before the redirect
+    if (new URL(app.url()).pathname === '/welcome') {
+      await app.getByRole('button', { name: 'Show me what’s on' }).click();
+      await app.waitForURL(`${APP_URL}/`);
+    }
     await app.waitForLoadState('networkidle');
     await shoot(app, `app-${scheme}`);
 

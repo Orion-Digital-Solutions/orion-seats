@@ -1,15 +1,19 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { signOut } from '@/auth';
 import { Logo } from './Logo';
 
-/** `actions` holds the Organizer tools button when the user may see it. */
-export function Header({ userName, actions }: { userName?: string; actions?: ReactNode }) {
+/** `actions` holds page buttons (Organizer tools, Back to events); `adminLink` for the super admin. */
+export function Header({
+  userName, actions, adminLink,
+}: { userName?: string; actions?: ReactNode; adminLink?: boolean }) {
   return (
     <header className="top">
       <Logo />
       {userName && (
         <div className="user-menu">
           {actions}
+          {adminLink && <Link className="btn quiet small" href="/admin/users">Admin</Link>}
           <span className="user-name">{userName}</span>
           <form
             action={async () => {

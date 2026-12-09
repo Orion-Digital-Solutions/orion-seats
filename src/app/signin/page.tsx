@@ -4,6 +4,7 @@ import { auth, DEV_PROVIDER, signIn } from '@/auth';
 import { ENTRA_ID, tenantId } from '@/auth.config';
 import { Logo } from '@/components/Logo';
 import { DEV_ROLES, devLoginEnabled } from '@/lib/dev-login';
+import { getUser } from '@/lib/users';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,10 @@ export default async function SignInPage({
 }) {
   const { callbackUrl, error } = await searchParams;
   const redirectTo = safePath(callbackUrl);
-  if ((await auth())?.user?.oid) redirect(redirectTo);
+  // Only skip sign-in when the account still exists: a removed user keeps a
+  // valid session cookie, and redirecting them would loop with requirePageUser.
+  const oid = (await auth())?.user?.oid;
+  if (oid && (await getUser(oid))) redirect(redirectTo);
 
   const entra = !!tenantId();
   const dev = devLoginEnabled();

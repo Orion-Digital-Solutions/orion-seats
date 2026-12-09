@@ -7,16 +7,12 @@ import 'server-only';
 import { redirect } from 'next/navigation';
 import { ZodError } from 'zod';
 import { auth } from '@/auth';
+import { HttpError } from './errors';
 import { ConcurrencyError } from './storage';
 import type { User } from './types';
 import { getUser } from './users';
 
-export class HttpError extends Error {
-  constructor(public readonly status: number, message: string) {
-    super(message);
-    this.name = 'HttpError';
-  }
-}
+export { HttpError };
 
 /** The signed-in user with their current role, or HttpError 401. */
 export async function requireUser(): Promise<User> {

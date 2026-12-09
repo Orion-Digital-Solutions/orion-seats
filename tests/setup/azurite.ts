@@ -26,7 +26,7 @@ const freePort = () =>
     });
   });
 
-async function waitForPort(port: number, child: ChildProcess, timeoutMs = 20_000) {
+async function waitForPort(port: number, child: ChildProcess, timeoutMs = 60_000) {
   const until = Date.now() + timeoutMs;
   while (Date.now() < until) {
     if (child.exitCode !== null) throw new Error(`Azurite exited with code ${child.exitCode}`);

@@ -41,6 +41,8 @@ src/lib/
   users.ts                 provisionUser (first login), getUser (30 s cache)
   http.ts                  requireUser(), requirePageUser(), route() error mapping
   dev-login.ts             DEV_LOGIN rules and dev identities
+  events.ts                getHomeData, createEvent, updateEvent, deleteEvent (rules + can())
+  errors.ts                HttpError
   storage.ts               blob client, getJson, putJson, updateJson (ETag loop), listJson, deleteBlob
   permissions.ts           can(user, action, event?)
   time.ts                  Cairo-time helpers, relative labels
@@ -48,6 +50,7 @@ src/lib/
 src/styles/globals.css     tokens and card styles from the artifact
 public/                    logo-light.png, logo-dark.png (wordmark fallback if missing)
 scripts/screenshots.ts     app vs artifact screenshots, light and dark (Playwright)
+scripts/seed-dev.ts        sample events and bookings into Azurite (STORAGE_EMULATOR only)
 tests/                     unit (Vitest + Azurite) and e2e
 docker-compose.yml         Azurite for local development
 infra/                     Bicep / az CLI, run once by hand
@@ -59,9 +62,10 @@ Dockerfile
 - `npm run dev` / `npm run build` / `npm start`
 - `npm run typecheck`, `npm run lint`
 - Local sign-in without Entra: set `DEV_LOGIN=true` (with `STORAGE_EMULATOR=true`) and use the role buttons on `/signin`.
+- `STORAGE_EMULATOR=true npm run seed:dev -- --reset`: load the sample events into Azurite.
 - `npm test`: Vitest. Starts its own in-memory Azurite on a free port with a random key; no Docker needed.
 - Local storage for `npm run dev`: `docker compose up azurite` or `npm run storage:dev`, with `STORAGE_EMULATOR=true` (copy `.env.example` to `.env.local`).
-- `npm run screenshots`: with the app running on :3000, writes app and artifact PNGs to `screenshots/` (git-ignored) for side-by-side comparison. Run it after any UI change.
+- `npm run screenshots`: with Azurite seeded and the app running on :3000 with `DEV_LOGIN=true` (it signs in as the dev regular user), writes app and artifact PNGs to `screenshots/` (git-ignored) for side-by-side comparison. Run it after any UI change.
 
 ## Roles and permissions
 
@@ -107,7 +111,7 @@ All blobs live in the private container `seats`. Lists come from listing blobs b
 
 ## Rules
 
-1. **All authorization runs on the server through `can(user, action, event?)`** in `src/lib/permissions.ts`. Every route handler runs `requireUser()` (401), then `can(...)` (403), then Zod validation (400). The UI calls `can()` only to decide what to show; hiding a button never counts as protection. Every cell of the permission table has a Vitest test.
+1. **All authorization runs on the server through `can(user, action, event?)`** in `src/lib/permissions.ts`. Every route handler runs `requireUser()` (401), then `can(...)` (403), then Zod validation (400), in that order: a forbidden request never reaches validation. Business rules live in `src/lib/*.ts` service functions that take the user and call `can()` themselves; route files stay thin. The UI calls `can()` only to decide what to show; hiding a button never counts as protection. Every cell of the permission table has a Vitest test.
 2. **Every write to a shared blob goes through `updateJson(path, mutate)` with ETag conditions.** Use `ifMatch: etag` to update, or `ifNoneMatch: '*'` when the blob does not exist yet. On 412, re-read and retry up to 5 times with a jittered pause. After 5 failures, return 503 "Many people are booking right now, try again". Never check capacity, overlap or membership against values the client sent; check them inside the mutate function against the blob just read. Never use a blind `putJson` on `bookings/*`, `reservations/*`, or a `users/*` blob that already exists.
 3. **The UI must match the artifact's CSS tokens and copy.** Port the `:root` variables exactly, for light and dark (`prefers-color-scheme` plus `data-theme`):
    - Colors: navy `#011B3C`, accent `#184C7E` light / `#70E9FF` dark, orange `#F4A261` buttons, jade `#0D9488` for "yours", team RGB `--team-ld` and `--team-impact`, `--spec-l`.

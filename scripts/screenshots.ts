@@ -2,7 +2,10 @@
  * Visual comparison: screenshots the app and the reference artifact side by side,
  * in light and dark, with the same sample data.
  *
- *   npm run build && npm start        (in another terminal)
+ * Needs Azurite seeded with the sample data and dev login enabled:
+ *   npm run storage:dev                                  (terminal 1)
+ *   STORAGE_EMULATOR=true npm run seed:dev -- --reset
+ *   STORAGE_EMULATOR=true DEV_LOGIN=true npm run build && npm start   (terminal 2)
  *   npm run screenshots               (APP_URL defaults to http://localhost:3000)
  *
  * The artifact only renders cards inside claude.ai, so this script injects a stub
@@ -84,8 +87,12 @@ async function main() {
       colorScheme: scheme, timezoneId: TZ, viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce',
     });
 
+    // The app needs a session: sign in as the dev "Regular user" (= SAMPLE_ME).
     const app = await ctx.newPage();
-    await app.goto(APP_URL, { waitUntil: 'networkidle' });
+    await app.goto(`${APP_URL}/signin`);
+    await app.getByRole('button', { name: 'Regular user', exact: true }).click();
+    await app.waitForURL(`${APP_URL}/`);
+    await app.waitForLoadState('networkidle');
     await shoot(app, `app-${scheme}`);
 
     const art = await ctx.newPage();

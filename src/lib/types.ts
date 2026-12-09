@@ -16,6 +16,10 @@ export interface SeatEvent {
   capacity: number;
   description?: string;
   open: boolean;
+  /** Set on stored events (absent only in old sample data). */
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 /** One entry of bookings/{eventId}.json, in booking order. */
@@ -49,4 +53,14 @@ export interface Invite {
   role: Role;
   createdBy: string;
   createdAt: string;
+}
+
+/** GET /api/events and the home page's first render. */
+export interface HomeData {
+  events: SeatEvent[];
+  attendees: AttendeesByEvent;
+  me: { oid: string; name: string; role: Role };
+  /** Wall-clock "YYYY-MM-DDTHH:mm" in timeZone */
+  now: string;
+  timeZone: string;
 }

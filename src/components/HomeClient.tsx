@@ -1,46 +1,52 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { isPast, sortKey, wallClock } from '@/lib/time';
 import { teamOf } from '@/lib/teams';
-import type { AttendeesByEvent, SeatEvent } from '@/lib/types';
+import { isPast, sortKey, wallClock } from '@/lib/time';
+import type { HomeData, SeatEvent } from '@/lib/types';
 import { Chips, type Filter } from './Chips';
 import { EventCard } from './EventCard';
 import { Intro, Legend } from './Intro';
 import { StatusBanner } from './StatusBanner';
 import { Toast, type ToastState } from './Toast';
 
-interface Props {
-  events: SeatEvent[];
-  initialAttendees: AttendeesByEvent;
-  me: { uid: string; name: string } | null;
-  /** Wall-clock "now" computed on the server, so the first render matches. */
-  initialNow: string;
-  timeZone: string;
+class SignedOutError extends Error {}
+
+async function fetchHome(): Promise<HomeData> {
+  const res = await fetch('/api/events', { cache: 'no-store' });
+  if (res.status === 401) throw new SignedOutError();
+  if (!res.ok) throw new Error(`GET /api/events: ${res.status}`);
+  return res.json();
 }
 
-export function HomeClient({ events, initialAttendees, me, initialNow, timeZone }: Props) {
-  const [attendees, setAttendees] = useState(initialAttendees);
-  const [now, setNow] = useState(initialNow);
+export function HomeClient({ initialData }: { initialData: HomeData }) {
+  // Live updates: poll every 15 s; TanStack pauses the interval while the tab is hidden.
+  const { data, error } = useQuery({
+    queryKey: ['events'],
+    queryFn: fetchHome,
+    initialData,
+    refetchInterval: 15_000,
+    retry: (count, err) => !(err instanceof SignedOutError) && count < 1,
+  });
+  const { events, attendees, me, timeZone } = data;
+
+  const [now, setNow] = useState(initialData.now);
   const [filter, setFilter] = useState<Filter>('all');
   const [showPast, setShowPast] = useState(false);
   const [openRosters, setOpenRosters] = useState<Set<string>>(() => new Set());
-  const [busy, setBusy] = useState<string | null>(null);
-  const [justBooked, setJustBooked] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    if (error instanceof SignedOutError) window.location.assign('/signin');
+  }, [error]);
 
   // Re-evaluate "past" and relative labels every minute, as the artifact does.
   useEffect(() => {
     const t = setInterval(() => setNow(wallClock(new Date(), timeZone)), 60_000);
     return () => clearInterval(t);
   }, [timeZone]);
-
-  useEffect(() => {
-    if (!justBooked) return;
-    const t = setTimeout(() => setJustBooked(null), 600);
-    return () => clearTimeout(t);
-  }, [justBooked]);
 
   const showToast = (msg: string, kind?: 'ok') => {
     setToast({ msg, kind, id: Date.now() });
@@ -49,26 +55,12 @@ export function HomeClient({ events, initialAttendees, me, initialNow, timeZone 
   };
 
   const mine = useMemo(
-    () => new Set(Object.entries(attendees).filter(([, ps]) => me && ps.some((p) => p.uid === me.uid)).map(([id]) => id)),
-    [attendees, me],
+    () => new Set(Object.entries(attendees).filter(([, ps]) => ps.some((p) => p.uid === me.oid)).map(([id]) => id)),
+    [attendees, me.oid],
   );
 
-  // Phase 1: local state only. Phase 5 replaces these with the booking API.
-  const reserve = (e: SeatEvent) => {
-    if (!me || busy) return;
-    setBusy(e.id);
-    setAttendees((a) => ({ ...a, [e.id]: [...(a[e.id] ?? []), { uid: me.uid, name: me.name, at: Date.now() }] }));
-    setJustBooked(e.id);
-    setBusy(null);
-    showToast(`Seat reserved: ${e.title}`, 'ok');
-  };
-  const cancel = (e: SeatEvent) => {
-    if (!me || busy) return;
-    setBusy(e.id);
-    setAttendees((a) => ({ ...a, [e.id]: (a[e.id] ?? []).filter((p) => p.uid !== me.uid) }));
-    setBusy(null);
-    showToast('Your seat is cancelled.');
-  };
+  // Phase 5 replaces these with the booking API.
+  const notYet = () => showToast('Booking opens in the next update.');
 
   const match = (e: SeatEvent) => filter === 'all' || (filter === 'mine' ? mine.has(e.id) : teamOf(e) === filter);
   const sorted = [...events].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
@@ -80,10 +72,10 @@ export function HomeClient({ events, initialAttendees, me, initialNow, timeZone 
       key={e.id}
       event={e}
       people={attendees[e.id] ?? []}
-      meId={me?.uid ?? null}
+      meId={me.oid}
       now={now}
-      busy={busy}
-      justBooked={justBooked === e.id}
+      busy={null}
+      justBooked={false}
       rosterOpen={openRosters.has(e.id)}
       onRosterToggle={(open) =>
         setOpenRosters((s) => {
@@ -93,8 +85,8 @@ export function HomeClient({ events, initialAttendees, me, initialNow, timeZone 
           return n;
         })
       }
-      onReserve={() => reserve(e)}
-      onCancel={() => cancel(e)}
+      onReserve={notYet}
+      onCancel={notYet}
     />
   );
 
@@ -105,6 +97,12 @@ export function HomeClient({ events, initialAttendees, me, initialNow, timeZone 
         <Legend />
         <Chips value={filter} onChange={setFilter} />
       </Intro>
+
+      {error && !(error instanceof SignedOutError) && (
+        <div className="note" role="status">
+          Events can’t be reached yet. They’ll appear as soon as the connection returns; what you see may be out of date.
+        </div>
+      )}
 
       <section className="sessions" id="list" aria-live="polite">
         {!events.length ? (

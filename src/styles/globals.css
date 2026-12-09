@@ -1,0 +1,160 @@
+/*
+ * Ported from docs/reference/orion-seats-artifact.html (<style>, lines 12–181).
+ * Keep tokens and values in step with the artifact; see CLAUDE.md rule 3.
+ * Font stacks: --font-outfit / --font-inter come from next/font (layout.tsx).
+ * Deferred to Phase 6: .org panel, dialog and .f form styles.
+ */
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --surface-2:#EEF2F7; --ink:#011B3C; --muted:#364153;
+  --line:#E5E7EB; --line-strong:#B9C3D0; --accent:#184C7E; --seat:#184C7E;
+  --jade:#0D9488; --jade-ink:#0B7A70; --jade-tint:rgba(13,148,136,.08);
+  --orange:#F4A261; --orange-ink:#9A4A0F; --orange-tint:rgba(244,162,97,.12);
+  --btn:#F4A261; --btn-ink:#011B3C; --glow:transparent;
+  --logo-light:block; --logo-dark:none;
+  --outfit:var(--font-outfit),Outfit; --inter:var(--font-inter),Inter;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#011B3C; --surface:rgba(255,255,255,.035); --surface-2:rgba(255,255,255,.06); --ink:#FFFFFF; --muted:#B4C0D3;
+    --line:rgba(255,255,255,.1); --line-strong:rgba(255,255,255,.28); --accent:#70E9FF; --seat:#70E9FF;
+    --jade:#0D9488; --jade-ink:#2CC4B5; --jade-tint:rgba(13,148,136,.14);
+    --orange:#F4A261; --orange-ink:#F4A261; --orange-tint:rgba(244,162,97,.1);
+    --btn:#F4A261; --btn-ink:#011B3C; --glow:rgba(112,233,255,.07);
+    --logo-light:none; --logo-dark:block;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#011B3C; --surface:rgba(255,255,255,.035); --surface-2:rgba(255,255,255,.06); --ink:#FFFFFF; --muted:#B4C0D3;
+  --line:rgba(255,255,255,.1); --line-strong:rgba(255,255,255,.28); --accent:#70E9FF; --seat:#70E9FF;
+  --jade:#0D9488; --jade-ink:#2CC4B5; --jade-tint:rgba(13,148,136,.14);
+  --orange:#F4A261; --orange-ink:#F4A261; --orange-tint:rgba(244,162,97,.1);
+  --btn:#F4A261; --btn-ink:#011B3C; --glow:rgba(112,233,255,.07);
+  --logo-light:none; --logo-dark:block;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:400 16px/1.6 var(--outfit),"Segoe UI",system-ui,sans-serif;
+  background-image:radial-gradient(ellipse 900px 600px at 50% -280px,var(--glow),transparent 70%);
+  background-repeat:no-repeat; min-height:100%;
+}
+img{max-width:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0 8px}
+.logo{height:30px;width:auto}
+.wordmark{font-weight:700;font-size:22px;letter-spacing:-.02em}
+.logo.on-light,.wordmark.on-light{display:var(--logo-light)} .logo.on-dark,.wordmark.on-dark{display:var(--logo-dark)}
+
+.intro{padding:40px 0 28px;max-width:760px}
+h1{font-weight:800;font-size:clamp(38px,6vw,64px);line-height:1.02;letter-spacing:-.03em;margin:0}
+h1 .when{display:block;color:var(--accent);font-weight:700}
+.meta{margin:14px 0 0;color:var(--muted);font-size:18px}
+
+.status{margin:28px 0 8px;padding:18px 20px;border-left:3px solid var(--orange);background:var(--orange-tint);border-radius:0 10px 10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;justify-content:space-between}
+.status.booked{border-left-color:var(--jade);background:var(--jade-tint)}
+.status.closed{border-left-color:var(--line-strong);background:var(--surface-2)}
+.status strong{font-weight:600;font-size:18px;display:block}
+.status span{color:var(--muted)}
+
+.note{margin:16px 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:var(--surface)}
+
+.sessions{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px;margin-top:28px;padding:6px}
+.session{--team:var(--team-ld);background:linear-gradient(155deg,rgb(var(--team) / .10),rgb(var(--team) / .02) 45%,rgb(var(--team) / .05)),var(--surface);border:1px solid rgb(var(--team) / .55);border-radius:16px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px;position:relative;isolation:isolate;box-shadow:0 0 0 2px rgb(var(--team) / .06),0 0 16px -4px rgb(var(--team) / .35),inset 0 1px 0 rgb(255 255 255 / .18),inset 0 0 20px rgb(var(--team) / .06);-webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%);transition:box-shadow .35s ease,border-color .35s ease,transform .35s ease}
+.session:hover,.session:focus-within{border-color:rgb(var(--team) / .9);box-shadow:0 0 0 3px rgb(var(--team) / .14),0 0 26px 0 rgb(var(--team) / .55),0 0 60px -10px rgb(var(--team) / .5),inset 0 1px 0 rgb(255 255 255 / .3),inset 0 0 30px rgb(var(--team) / .14)}
+@media (prefers-reduced-motion:no-preference){.session:hover{transform:translateY(-2px)}}
+.session::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgb(255 255 255 / .08),rgb(255 255 255 / 0) 28%),radial-gradient(120% 60% at 0% 0%,rgb(var(--team) / .10),transparent 60%)}
+.session.team-impact{--team:var(--team-impact)}
+.cover{margin:-22px -22px 2px;min-height:76px;border-radius:15px 15px 0 0;display:flex;align-items:center;gap:12px;padding:14px 18px;color:#fff;overflow:hidden;transition:filter .35s ease}
+.session:hover .cover,.session:focus-within .cover{filter:saturate(1.2) brightness(1.08)}
+.team-ld .cover{background:
+  radial-gradient(circle at 74% 34%,rgb(112 233 255 / .95) 0 2.5px,transparent 3.5px),
+  radial-gradient(circle at 86% 64%,rgb(112 233 255 / .8) 0 2px,transparent 3px),
+  radial-gradient(circle at 63% 70%,rgb(255 255 255 / .6) 0 1.5px,transparent 2.5px),
+  repeating-linear-gradient(0deg,rgb(255 255 255 / .08) 0 1px,transparent 1px 16px),
+  repeating-linear-gradient(90deg,rgb(255 255 255 / .08) 0 1px,transparent 1px 16px),
+  linear-gradient(120deg,#011B3C,#0B5A7A 60%,#1BA5C4)}
+.team-impact .cover{background:
+  radial-gradient(circle at 84% 28%,rgb(255 255 255 / .6) 0 2px,transparent 3px),
+  radial-gradient(circle at 71% 70%,rgb(255 214 102 / .95) 0 2.5px,transparent 3.5px),
+  radial-gradient(circle at 93% 74%,rgb(255 255 255 / .55) 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 61% 26%,rgb(112 233 255 / .85) 0 2px,transparent 3px),
+  radial-gradient(circle at 78% 50%,rgb(244 162 97 / .9) 0 2px,transparent 3px),
+  repeating-linear-gradient(-45deg,rgb(255 255 255 / .09) 0 8px,transparent 8px 20px),
+  linear-gradient(120deg,#2A0F5C,#6D28D9 55%,#A855F7)}
+.cover-icon{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgb(255 255 255 / .14);border:1px solid rgb(255 255 255 / .35);box-shadow:inset 0 1px 0 rgb(255 255 255 / .3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.team-impact .cover-icon{border-radius:50%}
+.cover-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cover-txt{display:flex;flex-direction:column;line-height:1.2;flex:1;min-width:0}
+.cover-txt b{font-weight:700;font-size:16px;letter-spacing:.01em}
+.cover-txt span{font:500 12px/1.4 var(--inter),"Segoe UI",sans-serif;opacity:.85}
+.cover-mine{font:600 12px/1 var(--inter),"Segoe UI",sans-serif;background:#fff;color:#0B7A70;padding:7px 10px;border-radius:999px;white-space:nowrap}
+.session h2{font-weight:700;font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 13px/1.5 var(--inter),"Segoe UI",sans-serif;color:var(--muted)}
+.desc{margin:0;color:var(--muted)}
+
+.seats{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0}
+.seat{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--line-strong)}
+.seat.taken{background:var(--seat);border-color:var(--seat);transition:background-color .4s,border-color .4s}
+:root{--team-ld:8 145 178;--team-impact:124 58 237}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--team-ld:112 233 255;--team-impact:176 140 255}}
+:root[data-theme="dark"]{--team-ld:112 233 255;--team-impact:176 140 255}
+:root{--spec-l:34%}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--spec-l:62%}}
+:root[data-theme="dark"]{--spec-l:62%}
+.legend{display:flex;align-items:center;gap:10px;margin-top:16px;font:500 13px/1.4 var(--inter),"Segoe UI",sans-serif;color:var(--muted)}
+.legend i{width:160px;max-width:40vw;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(130,72%,44%),hsl(97,72%,44%),hsl(65,72%,44%),hsl(32,72%,44%),hsl(0,72%,44%))}
+.seat.you{background:var(--jade);border-color:var(--jade);opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--jade)}
+.bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--seat)}
+
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:6px}
+.left{font-weight:600;font-size:16px}
+.left.plenty{color:var(--jade-ink)} .left.low{color:var(--orange-ink)} .left.none{color:#D9532B}
+
+.btn{appearance:none;border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px;cursor:pointer;background:var(--btn);color:var(--btn-ink);white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn[disabled]{cursor:not-allowed;opacity:.5;filter:none}
+.btn.quiet{background:transparent;color:var(--ink);border:1px solid var(--line-strong)}
+.btn.danger{background:transparent;color:var(--orange-ink);border:1px solid var(--orange)}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:8px}
+.linkish{appearance:none;background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+
+details.roster{border-top:1px solid var(--line);padding-top:10px}
+details.roster summary{cursor:pointer;color:var(--muted);font-size:14px}
+.roster ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.roster li{display:flex;align-items:center;gap:10px;font-size:15px}
+.roster li img{width:24px;height:24px;border-radius:50%;flex:none;background:var(--surface-2)}
+/* Initials avatar: same box as the artifact's 24px roster image. */
+.roster li .av{width:24px;height:24px;border-radius:50%;flex:none;background:var(--surface-2);display:grid;place-items:center;font:600 10px/1 var(--inter),"Segoe UI",sans-serif;color:var(--muted)}
+.roster li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-row{display:flex;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:12px}
+
+.empty{grid-column:1/-1;border:1px dashed var(--line-strong);border-radius:14px;padding:32px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:500;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(1,27,60,.25);z-index:20}
+.toast.ok{background:var(--jade);color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+@media (max-width:520px){.wrap{padding:0 16px 48px}.intro{padding-top:24px}.sessions{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.session.just{animation:pop .5s ease-out}@keyframes pop{0%{box-shadow:inset 0 0 0 1px var(--jade),0 0 0 0 rgba(13,148,136,.45)}100%{box-shadow:inset 0 0 0 1px var(--jade),0 0 0 14px rgba(13,148,136,0)}}}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{appearance:none;border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px/1 var(--outfit),"Segoe UI",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:9px;height:9px;border-radius:50%;background:rgb(var(--dot))}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.when-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:600 14px/1.4 var(--inter),"Segoe UI",sans-serif;color:rgb(var(--team))}
+.rel{font:600 11px/1 var(--inter),"Segoe UI",sans-serif;letter-spacing:.02em;padding:5px 8px;border-radius:999px;background:rgb(var(--team) / .12);color:var(--ink)}
+.rel.now{background:#16A34A;color:#fff}
+.session.past{opacity:.55;filter:saturate(.4)}
+.session.past:hover{transform:none}
+.past-toggle{grid-column:1/-1;justify-self:center;margin-top:6px}
+.closed-note{color:var(--muted);font-size:14px}

@@ -41,11 +41,18 @@ src/lib/
   time.ts                  Cairo-time helpers, relative labels
   schemas.ts               Zod schemas
 src/styles/globals.css     tokens and card styles from the artifact
-public/                    logo assets (light and dark)
+public/                    logo-light.png, logo-dark.png (wordmark fallback if missing)
+scripts/screenshots.ts     app vs artifact screenshots, light and dark (Playwright)
 tests/                     unit and e2e
 infra/                     Bicep / az CLI, run once by hand
 Dockerfile
 ```
+
+## Commands
+
+- `npm run dev` / `npm run build` / `npm start`
+- `npm run typecheck`, `npm run lint`
+- `npm run screenshots`: with the app running on :3000, writes app and artifact PNGs to `screenshots/` (git-ignored) for side-by-side comparison. Run it after any UI change.
 
 ## Roles and permissions
 

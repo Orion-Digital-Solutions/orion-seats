@@ -317,18 +317,21 @@ invite), remove user, and the last-super-admin protection.
 
 ```text
 Write a multi-stage Dockerfile for the Next.js standalone build and a
-/api/health route. Write infra scripts (Bicep preferred) for: resource group,
-storage account and private container, Container Registry, Container Apps
-environment and app with system-assigned managed identity, and the Storage
-Blob Data Contributor role assignment. These run once by hand, not in the
-pipeline. Then add two GitHub Actions workflows: ci.yml on pull requests
-(lint, tests, build, no Azure access) and deploy.yml on push to main that uses
-the 'production' environment, signs in with azure/login using OIDC (permissions
-id-token: write, contents: read; no stored Azure password), builds the image
-tagged with the commit SHA, pushes it to the registry and runs az containerapp
-update with that image. Read tenant, subscription and client IDs from GitHub
-variables. Document every manual Entra, Azure and GitHub step in
-docs/deploy.md.
+/api/health route that also checks it can reach storage. Write infra scripts
+(Bicep preferred) for: resource group, storage account and private container,
+Container Apps environment and app with system-assigned managed identity, and
+the Storage Blob Data Contributor role assignment. The app pulls its image from
+GHCR (ghcr.io) using a registry setting with a read-only token supplied as a
+parameter and stored as a Container Apps secret; never put the token in the
+repo. These scripts run once by hand, not in the pipeline. Then add two GitHub
+Actions workflows: ci.yml on pull requests (lint, tests, build, no Azure
+access) and deploy.yml on push to main that uses the 'production' environment,
+signs in to Azure with azure/login using OIDC, logs in to ghcr.io with the
+built-in GITHUB_TOKEN (permissions: id-token write, packages write, contents
+read), builds the image tagged with the commit SHA, pushes it to
+ghcr.io/<org>/<repo>, and runs az containerapp update with that image. Read
+tenant, subscription and client IDs from GitHub variables. Document every
+manual Entra, Azure and GitHub step in docs/deploy.md.
 ```
 
 ### Phase 9: Hardening and acceptance
@@ -346,7 +349,7 @@ and report which checklist items pass.
 | --- | --- |
 | Resource group | One, for example `rg-orion-seats` in East US |
 | Storage account | Standard LRS, hot tier, public blob access disabled, container `seats` private; soft delete for blobs enabled (7 days) so a wrong delete can be undone |
-| Container Registry | Basic SKU |
+| Image registry | GitHub's registry (ghcr.io): a private package in the Orion organization, pushed by the workflow with its built-in token; the Container App pulls it with a read-only token stored as a Container Apps secret |
 | Container Apps environment and app | Ingress external, HTTPS only, target port 3000; min replicas 1 for no cold start (0 saves money but the first visit after idle is slow) and max 3 |
 | Identity | System-assigned managed identity on the app with role Storage Blob Data Contributor scoped to the storage account |
 | Secrets | Entra client secret and `AUTH_SECRET` as Container Apps secrets, referenced as env vars |
@@ -361,20 +364,22 @@ Deploy order:
 4. Set `SUPER_ADMIN_EMAILS` to the bootstrap admin's address in the Container App settings (not in code), sign in as that address, open Admin, and invite the L&D and Impact members with their roles.
 5. Share the link with employees; they land on the welcome page on first visit.
 
-Cost: this setup uses only small, pay-as-you-go services (a basic registry, a small always-on container, and a storage account holding a few megabytes), so it should cost far less than a database VM. Check the figure for your region with the Azure pricing calculator before committing.
+Cost: this setup uses only small, pay-as-you-go services (a small always-on container, and a storage account holding a few megabytes), so it should cost far less than a database VM. Check the figure for your region with the Azure pricing calculator before committing.
 
 ### Deploying with GitHub Actions
 
 The repo lives in the Orion GitHub organization, private, with `main` protected so changes arrive through pull requests.
 
 - **Pull requests** run lint, tests and a build. They have no access to Azure.
-- **Merging to `main`** starts the deploy workflow. It waits for approval on a GitHub Environment named `production`, signs in to Azure, builds the image tagged with the commit, pushes it to the registry and points the Container App at it.
+- **Merging to `main`** starts the deploy workflow. It waits for approval on a GitHub Environment named `production`, signs in to Azure, builds the image tagged with the commit, pushes it to GitHub's registry (ghcr.io) and points the Container App at it.
 - **Sign-in uses OIDC, not a stored password.** A deployer identity in Entra is set to trust workflows from this repo's `production` environment only. GitHub holds three non-secret variables: tenant ID, subscription ID and the deployer's client ID.
-- **Deployer permissions:** Contributor on the resource group only, plus AcrPush on the registry if the workflow pushes with Docker.
-- **Secrets stay in Azure.** The Entra sign-in client secret and `AUTH_SECRET` live as Container Apps secrets and never in GitHub or the repo.
+- **Deployer permissions:** Contributor on the resource group only; it needs no registry role, because the workflow pushes to GitHub's registry with its built-in token.
+- **Secrets stay in Azure.** The Entra sign-in client secret and `AUTH_SECRET` live as Container Apps secrets and never in GitHub or the repo. So does the read-only token the app uses to pull its image.
 - **Infrastructure is created once** by hand or with the infra script, so the pipeline only updates the app and needs no broad rights.
 
 To ask IT for, in addition to the subscription and the employee sign-in app registration: a second Entra identity for deployment with a federated credential for this repo, and confirmation that GitHub Actions and Environments are allowed in the organization.
+
+Image pulls need one extra secret, and it is the trade-off of using GitHub's registry. The image is private, so the Container App must present a token with the `read:packages` permission. Create it from a shared service account in the organization rather than a personal account, record its expiry date, and store it only as a Container Apps secret. If the token expires or the account is removed, the running app keeps working but new deployments fail to pull until the token is renewed. Some organizations block classic personal access tokens; if so, ask an organization owner to allow this one.
 
 ## Acceptance checklist
 

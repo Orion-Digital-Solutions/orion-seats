@@ -23,6 +23,10 @@ If this file and the plan disagree, the plan wins. Fix this file to match.
 | CI/CD | GitHub Actions: `ci.yml` on PRs (lint, test, build, no Azure access); `deploy.yml` on push to `main` (`production` environment, OIDC `azure/login`, image tagged with the commit SHA) |
 | Time | Dates `YYYY-MM-DD`, times `HH:mm`, interpreted in `APP_TIMEZONE` (Africa/Cairo) on the server |
 
+## Deployment
+
+Container images live in GitHub Container Registry (ghcr.io), not Azure Container Registry. The workflow pushes with GITHUB_TOKEN; the Container App pulls with a read-only token stored as a Container Apps secret. No AcrPull or AcrPush roles.
+
 ## Folder layout
 
 ```text

@@ -99,6 +99,8 @@ export interface Store {
   updateJson<T>(path: string, mutate: Mutate<T>, options?: UpdateOptions): Promise<UpdateResult<T>>;
   listJson<T>(prefix: string): Promise<Listed<T>[]>;
   deleteBlob(path: string, conditions?: { ifMatch?: string }): Promise<boolean>;
+  /** Cheap reachability check for /api/health. Throws if storage can't be reached. */
+  ping(timeoutMs?: number): Promise<void>;
 }
 
 /**
@@ -186,7 +188,12 @@ export function createStore(container: ContainerClient, ready?: () => Promise<un
     }
   }
 
-  return { getJson, putJson, updateJson, listJson, deleteBlob };
+  async function ping(timeoutMs = 3000): Promise<void> {
+    await init();
+    await container.getProperties({ abortSignal: AbortSignal.timeout(timeoutMs) });
+  }
+
+  return { getJson, putJson, updateJson, listJson, deleteBlob, ping };
 }
 
 // ---------- default store from environment ----------
@@ -219,6 +226,8 @@ export const updateJson = async <T>(path: string, mutate: Mutate<T>, options?: U
 export const listJson = async <T>(prefix: string) => store().listJson<T>(prefix);
 export const deleteBlob = async (path: string, conditions?: { ifMatch?: string }) =>
   store().deleteBlob(path, conditions);
+
+export const pingStorage = async (timeoutMs?: number) => store().ping(timeoutMs);
 
 /** Tests only: drop the cached default store so env changes take effect. */
 export function resetStoreForTests(): void {

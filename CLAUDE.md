@@ -13,7 +13,7 @@ If this file and the plan disagree, the plan wins. Fix this file to match.
 | Layer | Choice |
 | --- | --- |
 | Framework | Next.js 15, App Router, TypeScript, `output: 'standalone'`; pages and API in one container |
-| Hosting | Azure Container Apps (East US), multi-stage Dockerfile, Node 20 alpine, port 3000 |
+| Hosting | Azure Container Apps (East US), multi-stage Dockerfile, Node 26 alpine (runtime: plain Alpine + the node binary, ~190 MB), port 3000 |
 | Auth | Auth.js v5 + Microsoft Entra ID provider, single tenant. Dev-only credentials provider behind `DEV_LOGIN=true` |
 | Storage | Azure Blob Storage, private container `seats`, JSON blobs. `@azure/storage-blob` + `@azure/identity` (`DefaultAzureCredential`: managed identity in Azure, `az login` locally). Azurite when `STORAGE_EMULATOR=true` |
 | Validation | Zod, with the same schemas on client and server |
@@ -36,7 +36,7 @@ src/app/
   (app)/page.tsx           home: banner, chips, events
   welcome/page.tsx         first-use page
   admin/users/page.tsx     super admin only
-  api/                     route handlers (see the API table in plan.md)
+  api/                     route handlers (see the API table in plan.md); api/health is the public probe
 src/components/            EventCard, SeatDots, EventDialog, Organizer (toggle + context), OrganizerPanel, Chips, Toast,
                            WelcomeClient, AdminUsers
 src/auth.config.ts         edge-safe Auth.js config (Entra provider, middleware gate, jwt/session)
@@ -79,6 +79,8 @@ Dockerfile
 - `npm run repair:reservations [-- --apply]`: compare (and fix) reservations against bookings, for whatever storage the env points to.
 - `npm test`: Vitest. Starts its own in-memory Azurite on a free port with a random key; no Docker needed.
 - Local storage for `npm run dev`: `docker compose up azurite` or `npm run storage:dev`, with `STORAGE_EMULATOR=true` (copy `.env.example` to `.env.local`).
+- `docker build -t orion-seats:local .`: the production image. Run it with `STORAGE_EMULATOR=true` and an `AZURITE_CONNECTION_STRING` that reaches Azurite from the container.
+- `az bicep build --file infra/main.bicep` / `az bicep lint --file infra/main.bicep`: check the templates (deploying is in `docs/deploy.md`).
 - `npm run screenshots`: with Azurite seeded and the app running on :3000 with `DEV_LOGIN=true` (it signs in as the dev regular user), writes app and artifact PNGs to `screenshots/` (git-ignored) for side-by-side comparison. Run it after any UI change.
 
 ## Roles and permissions

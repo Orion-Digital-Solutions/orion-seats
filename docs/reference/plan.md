@@ -190,7 +190,7 @@ Cancel and remove-attendee do the reverse: take the person out of the bookings b
 | Styling | Plain CSS with variables ported from the artifact | Exact visual match, no framework to fight |
 | Tests | Vitest for logic, Playwright for the key flows | Booking race, permissions, first login |
 | Local storage | Azurite emulator | Develop with no Azure account |
-| Container | Multi-stage Dockerfile, Node 20 alpine | Image under 200 MB |
+| Container | Multi-stage Dockerfile, Node 26 alpine (current LTS; Node 20 reached end of life in April 2026) | Image under 200 MB |
 
 ```text
 orion-seats/

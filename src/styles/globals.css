@@ -167,3 +167,26 @@ details.roster summary{cursor:pointer;color:var(--muted);font-size:14px}
 .dev-login{margin-top:28px}
 .dev-login .signin-actions{margin-top:12px}
 .closed-note.clash{margin:0}
+
+/* Organizer panel and event dialog: ported from the artifact (lines 144–160). */
+.org{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:var(--surface)}
+.org h2{font-size:20px;margin:0 0 4px;font-weight:700}
+.org p.hint{margin:0 0 16px;color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:5px;font:500 13px/1.4 var(--inter),sans-serif;color:var(--muted)}
+.f input,.f textarea,.f select{background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:9px 11px;font-size:16px;font-family:var(--outfit),sans-serif;color:var(--ink);width:100%}
+.f textarea{min-height:80px;resize:vertical}
+.check{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:4px}
+.org-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.org-stats{display:flex;flex-wrap:wrap;gap:24px;margin:0 0 16px}
+.org-stats div{font-size:14px;color:var(--muted)}
+.org-stats b{display:block;font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.2}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(1,27,60,.55)}
+dialog form{padding:22px;display:flex;flex-direction:column;gap:12px}
+dialog h2{margin:0 0 4px;font-size:22px}
+/* Not in the artifact: inline form error, and a disabled select that still reads clearly. */
+.form-error{margin:0;color:#D9532B;font-size:14px}
+.f select:disabled{opacity:.75}
+.roster li .linkish{flex:none}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}

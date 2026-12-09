@@ -1,13 +1,15 @@
+import type { ReactNode } from 'react';
 import { signOut } from '@/auth';
 import { Logo } from './Logo';
 
-/** Organizer tools button arrives with permissions (Phase 6). */
-export function Header({ userName }: { userName?: string }) {
+/** `actions` holds the Organizer tools button when the user may see it. */
+export function Header({ userName, actions }: { userName?: string; actions?: ReactNode }) {
   return (
     <header className="top">
       <Logo />
       {userName && (
         <div className="user-menu">
+          {actions}
           <span className="user-name">{userName}</span>
           <form
             action={async () => {

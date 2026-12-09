@@ -33,7 +33,7 @@ src/app/
   welcome/page.tsx         first-use page
   admin/users/page.tsx     super admin only
   api/                     route handlers (see the API table in plan.md)
-src/components/            EventCard, SeatDots, EventDialog, OrganizerPanel, Chips, Toast
+src/components/            EventCard, SeatDots, EventDialog, Organizer (toggle + context), OrganizerPanel, Chips, Toast
 src/auth.config.ts         edge-safe Auth.js config (Entra provider, middleware gate, jwt/session)
 src/auth.ts                Auth.js instance, signIn hook, dev login provider
 src/middleware.ts          signed-out pages → /signin, signed-out /api → 401
@@ -43,6 +43,8 @@ src/lib/
   dev-login.ts             DEV_LOGIN rules and dev identities
   events.ts                getHomeData, createEvent, updateEvent, deleteEvent (rules + can())
   errors.ts                HttpError
+  export.ts                attendee CSV for the events a user may manage (BOM, CRLF, formula-safe cells)
+  api-client.ts            browser fetch helper: api(), ApiError, SignedOutError
   bookings.ts              bookSeat (reservations → bookings, rollback), cancelSeat, removeAttendee
   reservations.ts          keep reservations/{uid} in step on event delete / re-time
   overlap.ts               overlaps(), findClash(): shared by server and client

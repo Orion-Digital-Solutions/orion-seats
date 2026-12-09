@@ -19,11 +19,21 @@ export interface EventCardProps {
   onRosterToggle: (open: boolean) => void;
   onReserve: () => void;
   onCancel: () => void;
+  /** Organizer actions, each shown only when can() allows it for this event. */
+  admin?: {
+    canEdit: boolean;
+    canDelete: boolean;
+    canRemove: boolean;
+    confirmKey: string | null;
+    onEdit: () => void;
+    onDelete: () => void;
+    onRemove: (uid: string) => void;
+  };
 }
 
 /** Port of the artifact's card(): cover, when-line, title, facts, seats, foot, roster. */
 export function EventCard({
-  event: e, people, meId, now, busy, justBooked, rosterOpen, clash, onRosterToggle, onReserve, onCancel,
+  event: e, people, meId, now, busy, justBooked, rosterOpen, clash, onRosterToggle, onReserve, onCancel, admin,
 }: EventCardProps) {
   const team = teamOf(e);
   const cap = Math.max(0, Number(e.capacity) || 0);
@@ -92,7 +102,28 @@ export function EventCard({
       )}
 
       {people.length > 0 && (
-        <Roster people={people} meId={meId} past={past} open={rosterOpen} onToggle={onRosterToggle} />
+        <Roster
+          people={people}
+          meId={meId}
+          past={past}
+          open={rosterOpen}
+          onToggle={onRosterToggle}
+          canRemove={admin?.canRemove}
+          confirmKey={admin?.confirmKey}
+          confirmKeyFor={(uid) => `rm:${e.id}:${uid}`}
+          onRemove={admin?.onRemove}
+        />
+      )}
+
+      {admin && (admin.canEdit || admin.canDelete) && (
+        <div className="admin-row">
+          {admin.canEdit && <button type="button" className="btn quiet small" onClick={admin.onEdit}>Edit</button>}
+          {admin.canDelete && (
+            <button type="button" className="btn danger small" onClick={admin.onDelete}>
+              {admin.confirmKey === `del:${e.id}` ? 'Confirm delete' : 'Delete'}
+            </button>
+          )}
+        </div>
       )}
     </article>
   );

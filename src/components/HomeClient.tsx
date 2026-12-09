@@ -2,45 +2,35 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { api, SignedOutError } from '@/lib/api-client';
 import { findClash } from '@/lib/overlap';
+import { can } from '@/lib/permissions';
 import { teamOf } from '@/lib/teams';
 import { isPast, sortKey, wallClock } from '@/lib/time';
 import type { Attendee, HomeData, SeatEvent } from '@/lib/types';
 import { Chips, type Filter } from './Chips';
 import { EventCard } from './EventCard';
+import { EventDialog, type EventFormValues } from './EventDialog';
 import { Intro, Legend } from './Intro';
+import { useOrganizer } from './Organizer';
+import { OrganizerPanel } from './OrganizerPanel';
 import { StatusBanner } from './StatusBanner';
 import { Toast, type ToastState } from './Toast';
 
-class SignedOutError extends Error {}
-
-async function fetchHome(): Promise<HomeData> {
-  const res = await fetch('/api/events', { cache: 'no-store' });
-  if (res.status === 401) throw new SignedOutError();
-  if (!res.ok) throw new Error(`GET /api/events: ${res.status}`);
-  return res.json();
-}
-
-/** POST or DELETE /api/events/{id}/book; throws with the server's message. */
-async function book(eventId: string, method: 'POST' | 'DELETE'): Promise<Attendee[]> {
-  const res = await fetch(`/api/events/${eventId}/book`, { method });
-  if (res.status === 401) throw new SignedOutError();
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || 'That didn’t save. Check your connection and try again.');
-  return body.attendees;
-}
+const CONFIRM_MS = 4000; // the artifact's two-step confirm window
 
 export function HomeClient({ initialData }: { initialData: HomeData }) {
   const queryClient = useQueryClient();
   // Live updates: poll every 15 s; TanStack pauses the interval while the tab is hidden.
   const { data, error } = useQuery({
     queryKey: ['events'],
-    queryFn: fetchHome,
+    queryFn: () => api<HomeData>('/api/events'),
     initialData,
     refetchInterval: 15_000,
     retry: (count, err) => !(err instanceof SignedOutError) && count < 1,
   });
   const { events, attendees, me, timeZone } = data;
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['events'] });
 
   const [now, setNow] = useState(initialData.now);
   const [filter, setFilter] = useState<Filter>('all');
@@ -48,6 +38,10 @@ export function HomeClient({ initialData }: { initialData: HomeData }) {
   const [openRosters, setOpenRosters] = useState<Set<string>>(() => new Set());
   const [toast, setToast] = useState<ToastState>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [justBooked, setJustBooked] = useState<string | null>(null);
+  const [confirmKey, setConfirmKey] = useState<string | null>(null);
+  const [editing, setEditing] = useState<SeatEvent | null | undefined>(undefined);
+  const { open: orgOpen } = useOrganizer();
 
   useEffect(() => {
     if (error instanceof SignedOutError) window.location.assign('/signin');
@@ -59,30 +53,53 @@ export function HomeClient({ initialData }: { initialData: HomeData }) {
     return () => clearInterval(t);
   }, [timeZone]);
 
-  const showToast = (msg: string, kind?: 'ok') => {
-    setToast({ msg, kind, id: Date.now() });
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 4200);
-  };
-
-  const mine = useMemo(
-    () => new Set(Object.entries(attendees).filter(([, ps]) => ps.some((p) => p.uid === me.oid)).map(([id]) => id)),
-    [attendees, me.oid],
-  );
-
-  const [justBooked, setJustBooked] = useState<string | null>(null);
   useEffect(() => {
     if (!justBooked) return;
     const t = setTimeout(() => setJustBooked(null), 600);
     return () => clearTimeout(t);
   }, [justBooked]);
 
+  useEffect(() => {
+    if (!confirmKey) return;
+    const t = setTimeout(() => setConfirmKey(null), CONFIRM_MS);
+    return () => clearTimeout(t);
+  }, [confirmKey]);
+
+  const showToast = (msg: string, kind?: 'ok') => {
+    setToast({ msg, kind, id: Date.now() });
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 4200);
+  };
+  const onError = (err: Error) => {
+    if (err instanceof SignedOutError) window.location.assign('/signin');
+    else showToast(err.message);
+    void refresh();
+  };
+  /** First click arms the confirm; a second click within 4 s returns true. */
+  const confirmed = (key: string) => {
+    if (confirmKey === key) {
+      setConfirmKey(null);
+      return true;
+    }
+    setConfirmKey(key);
+    return false;
+  };
+  const setAttendees = (eventId: string, list: Attendee[]) =>
+    queryClient.setQueryData<HomeData>(['events'], (d) => (d ? { ...d, attendees: { ...d.attendees, [eventId]: list } } : d));
+
+  const mine = useMemo(
+    () => new Set(Object.entries(attendees).filter(([, ps]) => ps.some((p) => p.uid === me.oid)).map(([id]) => id)),
+    [attendees, me.oid],
+  );
+
+  // ---------- mutations ----------
+
   const seat = useMutation({
-    mutationFn: ({ e, method }: { e: SeatEvent; method: 'POST' | 'DELETE' }) => book(e.id, method),
-    onSuccess: (list, { e, method }) => {
-      // Show the server's answer at once, then refetch everything.
-      queryClient.setQueryData<HomeData>(['events'], (d) => (d ? { ...d, attendees: { ...d.attendees, [e.id]: list } } : d));
-      void queryClient.invalidateQueries({ queryKey: ['events'] });
+    mutationFn: ({ e, method }: { e: SeatEvent; method: 'POST' | 'DELETE' }) =>
+      api<{ attendees: Attendee[] }>(`/api/events/${e.id}/book`, { method }),
+    onSuccess: ({ attendees: list }, { e, method }) => {
+      setAttendees(e.id, list); // show the server's answer at once, then refetch
+      void refresh();
       if (method === 'POST') {
         setJustBooked(e.id);
         showToast(`Seat reserved: ${e.title}`, 'ok');
@@ -90,16 +107,50 @@ export function HomeClient({ initialData }: { initialData: HomeData }) {
         showToast('Your seat is cancelled.');
       }
     },
-    onError: (err) => {
-      if (err instanceof SignedOutError) window.location.assign('/signin');
-      else showToast(err.message);
-      void queryClient.invalidateQueries({ queryKey: ['events'] });
-    },
+    onError,
   });
   const busy = seat.isPending ? seat.variables?.e.id ?? null : null;
 
+  const removeEvent = useMutation({
+    mutationFn: (e: SeatEvent) => api<void>(`/api/events/${e.id}`, { method: 'DELETE' }),
+    onSuccess: (_void, e) => {
+      queryClient.setQueryData<HomeData>(['events'], (d) => (d ? { ...d, events: d.events.filter((x) => x.id !== e.id) } : d));
+      showToast('Event deleted.');
+      void refresh();
+    },
+    onError,
+  });
+
+  const removeAttendee = useMutation({
+    mutationFn: ({ e, uid }: { e: SeatEvent; uid: string }) =>
+      api<{ attendees: Attendee[] }>(`/api/events/${e.id}/attendees/${encodeURIComponent(uid)}`, { method: 'DELETE' }),
+    onSuccess: ({ attendees: list }, { e }) => {
+      setAttendees(e.id, list);
+      showToast('Attendee removed.');
+      void refresh();
+    },
+    onError,
+  });
+
+  /** Dialog save: errors are thrown back to the dialog, which shows them inline. */
+  async function saveEvent(values: EventFormValues, current: SeatEvent | null) {
+    const saved = current
+      ? await api<SeatEvent>(`/api/events/${current.id}`, { method: 'PUT', body: values })
+      : await api<SeatEvent>('/api/events', { method: 'POST', body: values });
+    // Show the saved event at once; the refetch below confirms it.
+    queryClient.setQueryData<HomeData>(['events'], (d) =>
+      d ? { ...d, events: [...d.events.filter((x) => x.id !== saved.id), saved] } : d,
+    );
+    setEditing(undefined);
+    showToast(current ? 'Event updated.' : 'Event posted.', 'ok');
+    void refresh();
+  }
+
+  // ---------- list ----------
+
   // Upcoming events I hold, for the clash check (the server enforces the same rule).
   const held = events.filter((e) => mine.has(e.id) && !isPast(e, now));
+  const isOrganizer = can(me, 'organizer.panel');
 
   const match = (e: SeatEvent) => filter === 'all' || (filter === 'mine' ? mine.has(e.id) : teamOf(e) === filter);
   const sorted = [...events].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
@@ -127,6 +178,15 @@ export function HomeClient({ initialData }: { initialData: HomeData }) {
       }
       onReserve={() => seat.mutate({ e, method: 'POST' })}
       onCancel={() => seat.mutate({ e, method: 'DELETE' })}
+      admin={{
+        canEdit: can(me, 'event.edit', e),
+        canDelete: can(me, 'event.delete', e),
+        canRemove: can(me, 'attendee.remove', e),
+        confirmKey,
+        onEdit: () => setEditing(e),
+        onDelete: () => confirmed(`del:${e.id}`) && removeEvent.mutate(e),
+        onRemove: (uid) => confirmed(`rm:${e.id}:${uid}`) && removeAttendee.mutate({ e, uid }),
+      }}
     />
   );
 
@@ -138,6 +198,10 @@ export function HomeClient({ initialData }: { initialData: HomeData }) {
         <Chips value={filter} onChange={setFilter} />
       </Intro>
 
+      {isOrganizer && orgOpen && (
+        <OrganizerPanel role={me.role} events={events} attendees={attendees} now={now} onAdd={() => setEditing(null)} />
+      )}
+
       {error && !(error instanceof SignedOutError) && (
         <div className="note" role="status">
           Events can’t be reached yet. They’ll appear as soon as the connection returns; what you see may be out of date.
@@ -146,7 +210,11 @@ export function HomeClient({ initialData }: { initialData: HomeData }) {
 
       <section className="sessions" id="list" aria-live="polite">
         {!events.length ? (
-          <div className="empty">Nothing posted yet. Check back soon.</div>
+          <div className="empty">
+            {isOrganizer
+              ? 'No events yet. Use “Add an event” in Organizer tools to post the first one.'
+              : 'Nothing posted yet. Check back soon.'}
+          </div>
         ) : (
           <>
             {!upcoming.length && (
@@ -164,6 +232,16 @@ export function HomeClient({ initialData }: { initialData: HomeData }) {
           </>
         )}
       </section>
+
+      {isOrganizer && (
+        <EventDialog
+          role={me.role}
+          editing={editing}
+          booked={editing ? (attendees[editing.id]?.length ?? 0) : 0}
+          onSave={saveEvent}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
 
       <Toast toast={toast} />
     </>

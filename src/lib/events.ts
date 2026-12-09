@@ -6,7 +6,9 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { HttpError } from './errors';
+import { bookingsPath, EVENT_ID_RE, eventPath } from './paths';
 import { can, manageableTeams } from './permissions';
+import { attendeeUids, removeEventFromReservations, syncReservationTimes } from './reservations';
 import { BookingsSchema, EventInputSchema, EventRecordSchema } from './schemas';
 import { deleteBlob, getJson, listJson, putJson, updateJson } from './storage';
 import { DEFAULT_TIMEZONE, wallClock } from './time';
@@ -14,9 +16,7 @@ import type { AttendeesByEvent, HomeData, SeatEvent, User } from './types';
 
 export type { HomeData };
 
-export const eventPath = (id: string) => `events/${id}.json`;
-export const bookingsPath = (eventId: string) => `bookings/${eventId}.json`;
-export const EVENT_ID_RE = /^e[a-z0-9]{6,32}$/;
+export { bookingsPath, EVENT_ID_RE, eventPath };
 
 const newEventId = () => 'e' + randomUUID().replace(/-/g, '').slice(0, 12);
 
@@ -47,7 +47,7 @@ export async function getHomeData(user: User): Promise<HomeData> {
   };
 }
 
-async function loadEvent(id: string): Promise<SeatEvent> {
+export async function loadEvent(id: string): Promise<SeatEvent> {
   if (!EVENT_ID_RE.test(id)) throw new HttpError(404, 'Event not found');
   const got = await getJson<unknown>(eventPath(id));
   if (!got) throw new HttpError(404, 'Event not found');
@@ -92,13 +92,19 @@ export async function updateEvent(user: User, id: string, body: unknown): Promis
       updatedAt: new Date().toISOString(),
     };
   });
-  return res.data as SeatEvent;
+  const updated = res.data as SeatEvent;
+  if (updated.date !== before.date || updated.start !== before.start || updated.end !== before.end) {
+    await syncReservationTimes(await attendeeUids(id), updated);
+  }
+  return updated;
 }
 
 export async function deleteEvent(user: User, id: string): Promise<void> {
   const current = await loadEvent(id);
   if (!can(user, 'event.delete', current)) throw new HttpError(403, 'You can’t delete this event');
+  const uids = await attendeeUids(id);
   await deleteBlob(eventPath(id));
+  await removeEventFromReservations(uids, id);
   // If this second delete fails, getHomeData treats the bookings blob as an orphan.
   await deleteBlob(bookingsPath(id)).catch(() => undefined);
 }

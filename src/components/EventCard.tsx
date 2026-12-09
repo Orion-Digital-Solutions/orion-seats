@@ -14,6 +14,8 @@ export interface EventCardProps {
   busy: string | null;
   justBooked: boolean;
   rosterOpen: boolean;
+  /** Title of an event you hold that overlaps this one: Reserve is disabled. */
+  clash?: string;
   onRosterToggle: (open: boolean) => void;
   onReserve: () => void;
   onCancel: () => void;
@@ -21,7 +23,7 @@ export interface EventCardProps {
 
 /** Port of the artifact's card(): cover, when-line, title, facts, seats, foot, roster. */
 export function EventCard({
-  event: e, people, meId, now, busy, justBooked, rosterOpen, onRosterToggle, onReserve, onCancel,
+  event: e, people, meId, now, busy, justBooked, rosterOpen, clash, onRosterToggle, onReserve, onCancel,
 }: EventCardProps) {
   const team = teamOf(e);
   const cap = Math.max(0, Number(e.capacity) || 0);
@@ -77,7 +79,7 @@ export function EventCard({
           <button
             type="button"
             className="btn"
-            disabled={left === 0 || !!busy}
+            disabled={left === 0 || !!busy || !!clash}
             onClick={onReserve}
             style={{ background: `hsl(${hue} 72% 44%)`, color: btnInk(hue) }}
           >
@@ -85,6 +87,9 @@ export function EventCard({
           </button>
         )}
       </div>
+      {clash && !past && !isMine && regOpen && left > 0 && (
+        <p className="closed-note clash">{`Clashes with ${clash}`}</p>
+      )}
 
       {people.length > 0 && (
         <Roster people={people} meId={meId} past={past} open={rosterOpen} onToggle={onRosterToggle} />

@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "storage:dev": "azurite-blob --location .azurite --skipApiVersionCheck",
-    "seed:dev": "tsx --conditions react-server scripts/seed-dev.ts"
+    "seed:dev": "tsx --conditions react-server scripts/seed-dev.ts",
+    "repair:reservations": "tsx --conditions react-server scripts/repair-reservations.ts"
   },
   "dependencies": {
     "@azure/identity": "^4.14.1",

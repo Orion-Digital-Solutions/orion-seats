@@ -7,7 +7,7 @@
  * Refuses to run unless STORAGE_EMULATOR=true, so it can never touch Azure.
  */
 import { getSampleData } from '../src/lib/sample-data';
-import { deleteBlob, listJson, putJson } from '../src/lib/storage';
+import { deleteBlob, listJson, putJson, updateJson } from '../src/lib/storage';
 import { DEFAULT_TIMEZONE, wallClock } from '../src/lib/time';
 
 async function main() {
@@ -26,6 +26,12 @@ async function main() {
   for (const e of events) {
     await putJson(`events/${e.id}.json`, { ...e, createdBy: 'seed', createdAt: stamp, updatedAt: stamp });
     await putJson(`bookings/${e.id}.json`, { attendees: attendees[e.id] ?? [] });
+    // Matching reservations, so the overlap check sees seeded seats.
+    for (const a of attendees[e.id] ?? []) {
+      await updateJson<{ items: { eventId: string }[] }>(`reservations/${a.uid}.json`, (cur) => ({
+        items: [...(cur?.items ?? []).filter((i) => i.eventId !== e.id), { eventId: e.id, date: e.date, start: e.start, end: e.end }],
+      }));
+    }
   }
   console.log(`Seeded ${events.length} events. Sign in with the dev "Regular user" to see a booked seat.`);
 }

@@ -43,6 +43,10 @@ src/lib/
   dev-login.ts             DEV_LOGIN rules and dev identities
   events.ts                getHomeData, createEvent, updateEvent, deleteEvent (rules + can())
   errors.ts                HttpError
+  bookings.ts              bookSeat (reservations → bookings, rollback), cancelSeat, removeAttendee
+  reservations.ts          keep reservations/{uid} in step on event delete / re-time
+  overlap.ts               overlaps(), findClash(): shared by server and client
+  paths.ts                 blob paths and id patterns
   storage.ts               blob client, getJson, putJson, updateJson (ETag loop), listJson, deleteBlob
   permissions.ts           can(user, action, event?)
   time.ts                  Cairo-time helpers, relative labels
@@ -50,7 +54,8 @@ src/lib/
 src/styles/globals.css     tokens and card styles from the artifact
 public/                    logo-light.png, logo-dark.png (wordmark fallback if missing)
 scripts/screenshots.ts     app vs artifact screenshots, light and dark (Playwright)
-scripts/seed-dev.ts        sample events and bookings into Azurite (STORAGE_EMULATOR only)
+scripts/seed-dev.ts        sample events, bookings and reservations into Azurite (STORAGE_EMULATOR only)
+scripts/repair-reservations.ts  rebuild reservations/* from bookings/* (dry run unless --apply)
 tests/                     unit (Vitest + Azurite) and e2e
 docker-compose.yml         Azurite for local development
 infra/                     Bicep / az CLI, run once by hand
@@ -63,6 +68,7 @@ Dockerfile
 - `npm run typecheck`, `npm run lint`
 - Local sign-in without Entra: set `DEV_LOGIN=true` (with `STORAGE_EMULATOR=true`) and use the role buttons on `/signin`.
 - `STORAGE_EMULATOR=true npm run seed:dev -- --reset`: load the sample events into Azurite.
+- `npm run repair:reservations [-- --apply]`: compare (and fix) reservations against bookings, for whatever storage the env points to.
 - `npm test`: Vitest. Starts its own in-memory Azurite on a free port with a random key; no Docker needed.
 - Local storage for `npm run dev`: `docker compose up azurite` or `npm run storage:dev`, with `STORAGE_EMULATOR=true` (copy `.env.example` to `.env.local`).
 - `npm run screenshots`: with Azurite seeded and the app running on :3000 with `DEV_LOGIN=true` (it signs in as the dev regular user), writes app and artifact PNGs to `screenshots/` (git-ignored) for side-by-side comparison. Run it after any UI change.

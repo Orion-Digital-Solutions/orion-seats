@@ -1,10 +1,11 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { findClash } from '@/lib/overlap';
 import { teamOf } from '@/lib/teams';
 import { isPast, sortKey, wallClock } from '@/lib/time';
-import type { HomeData, SeatEvent } from '@/lib/types';
+import type { Attendee, HomeData, SeatEvent } from '@/lib/types';
 import { Chips, type Filter } from './Chips';
 import { EventCard } from './EventCard';
 import { Intro, Legend } from './Intro';
@@ -20,7 +21,17 @@ async function fetchHome(): Promise<HomeData> {
   return res.json();
 }
 
+/** POST or DELETE /api/events/{id}/book; throws with the server's message. */
+async function book(eventId: string, method: 'POST' | 'DELETE'): Promise<Attendee[]> {
+  const res = await fetch(`/api/events/${eventId}/book`, { method });
+  if (res.status === 401) throw new SignedOutError();
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || 'That didn’t save. Check your connection and try again.');
+  return body.attendees;
+}
+
 export function HomeClient({ initialData }: { initialData: HomeData }) {
+  const queryClient = useQueryClient();
   // Live updates: poll every 15 s; TanStack pauses the interval while the tab is hidden.
   const { data, error } = useQuery({
     queryKey: ['events'],
@@ -59,8 +70,36 @@ export function HomeClient({ initialData }: { initialData: HomeData }) {
     [attendees, me.oid],
   );
 
-  // Phase 5 replaces these with the booking API.
-  const notYet = () => showToast('Booking opens in the next update.');
+  const [justBooked, setJustBooked] = useState<string | null>(null);
+  useEffect(() => {
+    if (!justBooked) return;
+    const t = setTimeout(() => setJustBooked(null), 600);
+    return () => clearTimeout(t);
+  }, [justBooked]);
+
+  const seat = useMutation({
+    mutationFn: ({ e, method }: { e: SeatEvent; method: 'POST' | 'DELETE' }) => book(e.id, method),
+    onSuccess: (list, { e, method }) => {
+      // Show the server's answer at once, then refetch everything.
+      queryClient.setQueryData<HomeData>(['events'], (d) => (d ? { ...d, attendees: { ...d.attendees, [e.id]: list } } : d));
+      void queryClient.invalidateQueries({ queryKey: ['events'] });
+      if (method === 'POST') {
+        setJustBooked(e.id);
+        showToast(`Seat reserved: ${e.title}`, 'ok');
+      } else {
+        showToast('Your seat is cancelled.');
+      }
+    },
+    onError: (err) => {
+      if (err instanceof SignedOutError) window.location.assign('/signin');
+      else showToast(err.message);
+      void queryClient.invalidateQueries({ queryKey: ['events'] });
+    },
+  });
+  const busy = seat.isPending ? seat.variables?.e.id ?? null : null;
+
+  // Upcoming events I hold, for the clash check (the server enforces the same rule).
+  const held = events.filter((e) => mine.has(e.id) && !isPast(e, now));
 
   const match = (e: SeatEvent) => filter === 'all' || (filter === 'mine' ? mine.has(e.id) : teamOf(e) === filter);
   const sorted = [...events].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
@@ -74,8 +113,9 @@ export function HomeClient({ initialData }: { initialData: HomeData }) {
       people={attendees[e.id] ?? []}
       meId={me.oid}
       now={now}
-      busy={null}
-      justBooked={false}
+      busy={busy}
+      justBooked={justBooked === e.id}
+      clash={mine.has(e.id) ? undefined : findClash(e, held)?.title}
       rosterOpen={openRosters.has(e.id)}
       onRosterToggle={(open) =>
         setOpenRosters((s) => {
@@ -85,8 +125,8 @@ export function HomeClient({ initialData }: { initialData: HomeData }) {
           return n;
         })
       }
-      onReserve={notYet}
-      onCancel={notYet}
+      onReserve={() => seat.mutate({ e, method: 'POST' })}
+      onCancel={() => seat.mutate({ e, method: 'DELETE' })}
     />
   );
 

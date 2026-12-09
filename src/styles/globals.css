@@ -166,3 +166,4 @@ details.roster summary{cursor:pointer;color:var(--muted);font-size:14px}
 .signin .status{margin-bottom:0}
 .dev-login{margin-top:28px}
 .dev-login .signin-actions{margin-top:12px}
+.closed-note.clash{margin:0}

@@ -70,3 +70,7 @@ export const EventRecordSchema = z.object({
 
 export const AttendeeSchema = z.object({ uid: z.string(), name: z.string(), at: z.number() });
 export const BookingsSchema = z.object({ attendees: z.array(AttendeeSchema) });
+
+export const ReservationItemSchema = z.object({ eventId: z.string(), date: z.string(), start: z.string(), end: z.string() });
+export const ReservationsSchema = z.object({ items: z.array(ReservationItemSchema) });
+export type ReservationItem = z.infer<typeof ReservationItemSchema>;

@@ -27,3 +27,26 @@ export interface Attendee {
 }
 
 export type AttendeesByEvent = Record<string, Attendee[]>;
+
+export type Role = 'super_admin' | 'ld' | 'impact' | 'user';
+export const ROLES: readonly Role[] = ['super_admin', 'ld', 'impact', 'user'];
+
+/** Mirrors users/{oid}.json. */
+export interface User {
+  oid: string;
+  email: string;
+  name: string;
+  role: Role;
+  onboarded: boolean;
+  /** ISO timestamps */
+  createdAt: string;
+  lastLoginAt: string;
+}
+
+/** Mirrors invites/{sha256(email)}.json. */
+export interface Invite {
+  email: string;
+  role: Role;
+  createdBy: string;
+  createdAt: string;
+}

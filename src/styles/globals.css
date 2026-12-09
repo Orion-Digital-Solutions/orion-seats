@@ -158,3 +158,11 @@ details.roster summary{cursor:pointer;color:var(--muted);font-size:14px}
 .session.past:hover{transform:none}
 .past-toggle{grid-column:1/-1;justify-self:center;margin-top:6px}
 .closed-note{color:var(--muted);font-size:14px}
+
+/* Not in the artifact: header user menu and sign-in page, built from its tokens. */
+.user-menu{display:flex;align-items:center;gap:12px}
+.user-name{font:500 14px/1.4 var(--inter),"Segoe UI",sans-serif;color:var(--muted)}
+.signin-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.signin .status{margin-bottom:0}
+.dev-login{margin-top:28px}
+.dev-login .signin-actions{margin-top:12px}

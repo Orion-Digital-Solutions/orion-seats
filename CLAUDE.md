@@ -34,8 +34,13 @@ src/app/
   admin/users/page.tsx     super admin only
   api/                     route handlers (see the API table in plan.md)
 src/components/            EventCard, SeatDots, EventDialog, OrganizerPanel, Chips, Toast
+src/auth.config.ts         edge-safe Auth.js config (Entra provider, middleware gate, jwt/session)
+src/auth.ts                Auth.js instance, signIn hook, dev login provider
+src/middleware.ts          signed-out pages → /signin, signed-out /api → 401
 src/lib/
-  auth.ts                  Auth.js config, first-login hook, requireUser()
+  users.ts                 provisionUser (first login), getUser (30 s cache)
+  http.ts                  requireUser(), requirePageUser(), route() error mapping
+  dev-login.ts             DEV_LOGIN rules and dev identities
   storage.ts               blob client, getJson, putJson, updateJson (ETag loop), listJson, deleteBlob
   permissions.ts           can(user, action, event?)
   time.ts                  Cairo-time helpers, relative labels
@@ -53,6 +58,7 @@ Dockerfile
 
 - `npm run dev` / `npm run build` / `npm start`
 - `npm run typecheck`, `npm run lint`
+- Local sign-in without Entra: set `DEV_LOGIN=true` (with `STORAGE_EMULATOR=true`) and use the role buttons on `/signin`.
 - `npm test`: Vitest. Starts its own in-memory Azurite on a free port with a random key; no Docker needed.
 - Local storage for `npm run dev`: `docker compose up azurite` or `npm run storage:dev`, with `STORAGE_EMULATOR=true` (copy `.env.example` to `.env.local`).
 - `npm run screenshots`: with the app running on :3000, writes app and artifact PNGs to `screenshots/` (git-ignored) for side-by-side comparison. Run it after any UI change.
@@ -86,12 +92,13 @@ All blobs live in the private container `seats`. Lists come from listing blobs b
 | Path | Contents | Written by |
 | --- | --- | --- |
 | `users/{oid}.json` | `oid`, `email`, `name`, `role`, `onboarded`, `createdAt`, `lastLoginAt` | first login, super admin, welcome page |
-| `invites/{email-hash}.json` | `email`, `role`, `createdBy`, `createdAt`; deleted once claimed | super admin |
+| `invites/{sha256(email)}.json` | `email`, `role`, `createdBy`, `createdAt`; deleted once claimed | super admin |
 | `events/{id}.json` | `id`, `title`, `team` (`ld` \| `impact`), `date`, `start`, `end`, `host`, `room`, `capacity`, `description`, `open`, `createdBy`, `createdAt`, `updatedAt` | L&D, Impact, super admin |
 | `bookings/{eventId}.json` | `{ "attendees": [{ "uid", "name", "at" }] }` in booking order | booking API only |
 | `reservations/{uid}.json` | `{ "items": [{ "eventId", "date", "start", "end" }] }`: one person's seats | booking API only |
 
 - **First login:** if there is no user blob, use the invite's role if an invite exists (then delete the invite), else `super_admin` if the email is in `SUPER_ADMIN_EMAILS`, else `user`. Create the blob with `ifNoneMatch: '*'` and `onboarded: false`. If the user blob exists, update `lastLoginAt` and `name` only. `SUPER_ADMIN_EMAILS` applies only when a user record is first created.
+- Emails are trimmed and lower-cased before matching or hashing. The invite file name is the SHA-256 hex of the normalised email (`inviteKey()` in `src/lib/users.ts`).
 - **Bookings are the truth.** `reservations/*` is derived from them and can be rebuilt by a repair script.
 - **Booking order:** (1) `updateJson` on `reservations/{uid}.json`, which returns 409 naming the clashing event if the new event overlaps one the user holds (same date and `startA < endB && startB < endA`; back-to-back is allowed); (2) `updateJson` on `bookings/{eventId}.json`, which refuses when the event is full, closed, past or already booked; (3) if step 2 fails, roll back step 1. Cancel and remove-attendee do the reverse: bookings first, then reservations.
 - Deleting an event deletes its bookings blob and removes it from each attendee's reservations. On read, a bookings blob without an event counts as orphaned and is cleaned up.

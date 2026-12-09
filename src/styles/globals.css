@@ -208,4 +208,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .admin-wrap{overflow-x:auto}
 .admin-form{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
 @media (max-width:640px){.admin-form{grid-template-columns:1fr}}
-.you{color:var(--jade);font-size:13px;margin-left:6px}
+.you{color:var(--jade-ink);font-size:13px;margin-left:6px}
+.dev-email{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}
+.dev-email label{flex:1 1 240px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

@@ -27,6 +27,13 @@ export function devIdentity(choice: string): { oid: string; email: string; name:
     const slug = fixed.role.replace('_', '-');
     return { oid: `dev-${slug}`, email: `${slug}@${DEV_DOMAIN}`, name: `Dev ${fixed.label}`, forceRole: fixed.role };
   }
+  // 'new:<email>': a first login with a chosen address, e.g. to claim an invite in tests.
+  if (choice.startsWith('new:')) {
+    const email = choice.slice(4).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return null;
+    const id = crypto.randomUUID().slice(0, 8);
+    return { oid: `dev-new-${id}`, email, name: `New Person ${id}` };
+  }
   if (choice === 'new') {
     const id = crypto.randomUUID().slice(0, 8);
     return { oid: `dev-new-${id}`, email: `new-${id}@${DEV_DOMAIN}`, name: `New Person ${id}` };

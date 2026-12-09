@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "storage:dev": "azurite-blob --location .azurite --skipApiVersionCheck",
     "seed:dev": "tsx --conditions react-server scripts/seed-dev.ts",
-    "repair:reservations": "tsx --conditions react-server scripts/repair-reservations.ts"
+    "repair:reservations": "tsx --conditions react-server scripts/repair-reservations.ts",
+    "test:e2e": "npm run build && tsx scripts/e2e.ts"
   },
   "dependencies": {
     "@azure/identity": "^4.14.1",
@@ -27,7 +28,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -41,14 +41,17 @@ src/components/            EventCard, SeatDots, EventDialog, Organizer (toggle +
                            WelcomeClient, AdminUsers
 src/auth.config.ts         edge-safe Auth.js config (Entra provider, middleware gate, jwt/session)
 src/auth.ts                Auth.js instance, signIn hook, dev login provider
-src/middleware.ts          signed-out pages → /signin, signed-out /api → 401
+src/middleware.ts          signed-out pages → /signin, signed-out /api → 401; per-request nonce CSP
 src/lib/
   users.ts                 provisionUser (first login), getUser (30 s cache), markOnboarded
   admin.ts                 listAccounts, inviteAccount, cancelInvite, changeRole, removeUser (last-super-admin guard)
   http.ts                  requireUser(), requirePageUser() (→ /welcome until onboarded), route() error mapping
   dev-login.ts             DEV_LOGIN rules and dev identities
   events.ts                getHomeData, createEvent, updateEvent, deleteEvent (rules + can())
-  errors.ts                HttpError
+  errors.ts                HttpError (status, message, optional headers such as Retry-After)
+  log.ts                   structured JSON logs (ids only; emails redacted)
+  rate-limit.ts            per-user in-memory limits: booking 10/10 s, writes 30/min (per instance)
+  entra-signin.ts          tenant check + first-login provisioning for Microsoft sign-in
   export.ts                attendee CSV for the events a user may manage (BOM, CRLF, formula-safe cells)
   api-client.ts            browser fetch helper: api(), ApiError, SignedOutError
   bookings.ts              bookSeat (reservations → bookings, rollback), cancelSeat, removeAttendee
@@ -64,7 +67,9 @@ public/                    logo-light.png, logo-dark.png (wordmark fallback if m
 scripts/screenshots.ts     app vs artifact screenshots, light and dark (Playwright)
 scripts/seed-dev.ts        sample events, bookings and reservations into Azurite (STORAGE_EMULATOR only)
 scripts/repair-reservations.ts  rebuild reservations/* from bookings/* (dry run unless --apply)
-tests/                     unit (Vitest + Azurite) and e2e
+tests/                     unit (Vitest + Azurite), e2e (Playwright acceptance suite), support (shared Azurite starter)
+scripts/e2e.ts             runs Playwright against a production build with its own Azurite and app
+scripts/smoke-container.sh image smoke test (health, non-root, signed-out 401), used by CI
 docker-compose.yml         Azurite for local development
 infra/                     Bicep / az CLI, run once by hand
 Dockerfile
@@ -77,6 +82,8 @@ Dockerfile
 - Local sign-in without Entra: set `DEV_LOGIN=true` (with `STORAGE_EMULATOR=true`) and use the role buttons on `/signin`.
 - `STORAGE_EMULATOR=true npm run seed:dev -- --reset`: load the sample events into Azurite.
 - `npm run repair:reservations [-- --apply]`: compare (and fix) reservations against bookings, for whatever storage the env points to.
+- `npm run test:e2e [-- --grep <name>]`: build, then the Playwright acceptance suite (own in-memory Azurite and app on free ports; no Docker). One-time: `npx playwright install chromium`.
+- `sh scripts/smoke-container.sh [image]`: container smoke test (needs Docker).
 - `npm test`: Vitest. Starts its own in-memory Azurite on a free port with a random key; no Docker needed.
 - Local storage for `npm run dev`: `docker compose up azurite` or `npm run storage:dev`, with `STORAGE_EMULATOR=true` (copy `.env.example` to `.env.local`).
 - `docker build -t orion-seats:local .`: the production image. Run it with `STORAGE_EMULATOR=true` and an `AZURITE_CONNECTION_STRING` that reaches Azurite from the container.
@@ -137,6 +144,11 @@ All blobs live in the private container `seats`. Lists come from listing blobs b
    - Use typographic apostrophes (’) as the artifact does.
    - Intentional differences, from plan.md: buttons appear by permission; the Demo bookings feature is dropped; End time is required; Reserve is disabled with "Clashes with <title>"; artifact copy that refers to claude.ai or "editors of this page" is reworded for this app.
 4. **Never store secrets in code.** That includes client secrets, `AUTH_SECRET`, storage keys, connection strings for real accounts, and email addresses (including the bootstrap admin). Read them from environment variables at runtime. `.env*` stays git-ignored, and `.env.example` holds placeholders only. Production secrets live as Container Apps secrets, and GitHub holds only the non-secret tenant, subscription and client IDs. Storage uses managed identity, never account keys.
+
+Hardening (Phase 9):
+- Security headers: static ones in `next.config.ts` (`headers()`); the CSP with a per-request nonce in `src/middleware.ts`. Keep scripts free of inline code that lacks the nonce.
+- Rate limits are per instance and only protect storage from bursts; correctness always comes from the ETag checks.
+- Log with `log.info|warn|error(msg, { ids })` from `src/lib/log.ts`, never `console.*`, and never names, emails or request bodies.
 
 Also:
 - Render all text escaped; descriptions are plain text only.

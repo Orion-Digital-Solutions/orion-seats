@@ -41,6 +41,11 @@ export default async function SignInPage({
     }
   }
 
+  async function signInNewWithEmail(form: FormData) {
+    'use server';
+    await signInWith(DEV_PROVIDER, `new:${String(form.get('email') ?? '')}`);
+  }
+
   return (
     <div className="wrap">
       <header className="top"><Logo /></header>
@@ -73,6 +78,13 @@ export default async function SignInPage({
                 <button type="submit" className="btn quiet small">New user (first login)</button>
               </form>
             </div>
+            <form action={signInNewWithEmail} className="dev-email">
+              <label className="f">
+                New user with email (to claim an invite)
+                <input name="email" type="email" required autoComplete="off" />
+              </label>
+              <button type="submit" className="btn quiet small">Sign in as new user</button>
+            </form>
           </div>
         )}
       </section>

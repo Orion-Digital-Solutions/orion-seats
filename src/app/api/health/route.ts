@@ -1,3 +1,4 @@
+import { log } from '@/lib/log';
 import { pingStorage } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +14,7 @@ export async function GET(): Promise<Response> {
     await pingStorage();
     return Response.json({ status: 'ok' }, { headers });
   } catch (err) {
-    console.error('[health] storage unreachable', err instanceof Error ? err.message : err);
+    log.error('health.storage_unreachable', { error: err });
     return Response.json({ status: 'unavailable' }, { status: 503, headers });
   }
 }

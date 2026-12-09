@@ -8,6 +8,7 @@
 import 'server-only';
 import { HttpError } from './errors';
 import { loadEvent } from './events';
+import { log } from './log';
 import { findClash } from './overlap';
 import { bookingsPath, eventPath, reservationsPath, UID_RE } from './paths';
 import { can } from './permissions';
@@ -80,11 +81,12 @@ export async function bookSeat(user: User, eventId: string): Promise<Attendee[]>
       if (b.attendees.length >= event.capacity) throw conflict(`${event.title} just filled up.`);
       return { attendees: [...b.attendees, { uid: user.oid, name: user.name, at: Date.now() }] };
     });
+    log.info('booking.reserved', { oid: user.oid, eventId: event.id });
     return (res.data as Bookings).attendees;
   } catch (err) {
     if (added && !(err instanceof AlreadyBooked)) {
       await removeReservation(user.oid, event.id).catch((rollbackErr) =>
-        console.error('[bookings] rollback failed; run repair:reservations', rollbackErr),
+        log.error('booking.rollback_failed', { oid: user.oid, eventId: event.id, error: rollbackErr, fix: 'npm run repair:reservations' }),
       );
     }
     throw err;
@@ -109,7 +111,9 @@ async function removeFromEvent(eventId: string, uid: string): Promise<{ attendee
 export async function cancelSeat(user: User, eventId: string): Promise<Attendee[]> {
   const event = await loadEvent(eventId);
   assertOpen(event); // the artifact disables Cancel on past and closed events
-  return (await removeFromEvent(event.id, user.oid)).attendees;
+  const { attendees, removed } = await removeFromEvent(event.id, user.oid);
+  if (removed) log.info('booking.cancelled', { oid: user.oid, eventId: event.id });
+  return attendees;
 }
 
 export async function removeAttendee(user: User, eventId: string, uid: string): Promise<Attendee[]> {
@@ -118,6 +122,7 @@ export async function removeAttendee(user: User, eventId: string, uid: string): 
   if (!UID_RE.test(uid)) throw new HttpError(404, 'That person isn’t booked');
   const { attendees, removed } = await removeFromEvent(event.id, uid);
   if (!removed) throw new HttpError(404, 'That person isn’t booked');
+  log.info('attendee.removed', { by: user.oid, oid: uid, eventId: event.id });
   return attendees;
 }
 

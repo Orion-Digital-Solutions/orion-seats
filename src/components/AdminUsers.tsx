@@ -180,6 +180,7 @@ export function AdminUsers({ initialData, meId }: { initialData: Accounts; meId:
         </div>
       </section>
 
+      <p className="sr-only" aria-live="polite">{confirmKey ? 'Press again within 4 seconds to confirm.' : ''}</p>
       <Toast toast={toast} />
     </>
   );

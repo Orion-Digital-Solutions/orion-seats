@@ -7,7 +7,9 @@ import 'server-only';
 import { redirect } from 'next/navigation';
 import { ZodError } from 'zod';
 import { auth } from '@/auth';
+import { randomUUID } from 'node:crypto';
 import { HttpError } from './errors';
+import { log } from './log';
 import { ConcurrencyError } from './storage';
 import type { User } from './types';
 import { getUser } from './users';
@@ -47,16 +49,21 @@ export function route<A extends unknown[]>(handler: (...args: A) => Promise<unkn
       const out = await handler(...args);
       return out instanceof Response ? out : Response.json(out);
     } catch (err) {
-      if (err instanceof HttpError) return Response.json({ error: err.message }, { status: err.status });
+      if (err instanceof HttpError) return Response.json({ error: err.message }, { status: err.status, headers: err.headers });
       if (err instanceof ZodError) {
         return Response.json(
           { error: 'Invalid input', issues: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) },
           { status: 400 },
         );
       }
-      if (err instanceof ConcurrencyError) return Response.json({ error: ConcurrencyError.userMessage }, { status: 503 });
-      console.error('[route] unhandled error', err);
-      return Response.json({ error: 'Something went wrong' }, { status: 500 });
+      if (err instanceof ConcurrencyError) {
+        log.warn('concurrency.exhausted', { path: err.message });
+        return Response.json({ error: ConcurrencyError.userMessage }, { status: 503 });
+      }
+      // A short id ties the user-visible error to the log line, without exposing details.
+      const requestId = randomUUID().slice(0, 8);
+      log.error('route.unhandled', { requestId, error: err instanceof Error ? err.message : String(err) });
+      return Response.json({ error: 'Something went wrong', requestId }, { status: 500 });
     }
   };
 }

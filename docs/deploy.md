@@ -185,3 +185,30 @@ az containerapp update -n orionseats-app -g rg-orion-seats --set-env-vars SUPER_
 - **Logs:** Container App > Monitoring > Log stream, or query the Log Analytics workspace.
 - **Cost:** one always-on small container (0.5 vCPU, 1 GiB), a storage account holding a few megabytes, and log ingestion. Check the monthly figure for East US in the Azure pricing calculator. `minReplicas: 0` saves money, but the first visit after a quiet period is slow.
 - **Never enable `DEV_LOGIN` in Azure.** The app refuses it in a production build unless the emulator is in use, but don't set it at all.
+
+## 10. Acceptance checks after the first deployment
+
+Two checklist items can only be proven against the real deployment:
+
+1. **Microsoft sign-in and tenant lock:**
+   - Open the app in a private window. You land on `/signin`, and "Sign in with Microsoft" takes you to the Orion tenant's login.
+   - Try a personal Microsoft account, or an account from another tenant. Sign-in is refused.
+   - The app also checks the token's `tid`, and refusals are logged as `auth.tenant_refused`.
+2. **Managed identity, no keys:**
+
+   ```bash
+   curl -s https://<app>/api/health                       # {"status":"ok"}
+   az storage account show -n <storage> -g rg-orion-seats --query allowSharedKeyAccess   # false
+   az containerapp show -n orionseats-app -g rg-orion-seats --query "properties.template.containers[0].env[].name"
+   ```
+
+   The env list contains `STORAGE_ACCOUNT_NAME`, and no `AccountKey`, connection string or `STORAGE_EMULATOR`. Book and cancel a seat to confirm blob writes work.
+
+**Logs:** the app writes one JSON object per line, for example `{"level":"info","msg":"booking.reserved","oid":"…","eventId":"…"}`. In Log Analytics:
+
+```kusto
+ContainerAppConsoleLogs_CL
+| extend j = parse_json(Log_s)
+| where tostring(j.level) in ("warn", "error")
+| project TimeGenerated, msg = tostring(j.msg), j
+```

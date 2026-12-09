@@ -384,25 +384,25 @@ Image pulls need one extra secret, and it is the trade-off of using GitHub's reg
 
 ## Acceptance checklist
 
-The app is done when every line passes. Claude Code uses this list in Phase 9.
+The app is done when every line passes. Claude Code uses this list in Phase 9. Ticked items pass in `npm test` and `npm run test:e2e` (see Phase 9 commit); the two open items need the real Azure deployment.
 
-- [ ] Home page matches the artifact in light and dark mode: cards, team covers, seat dots, legend, chips, banner.
-- [ ] A signed-out visitor is sent to Microsoft sign-in; an account from another tenant cannot sign in.
-- [ ] First login creates `users/{oid}.json` with role `user` and shows the welcome page once; the second login goes straight to the home page.
-- [ ] A regular user sees no Edit, Delete, Add or Organizer tools, and direct API calls to create, edit or delete return 403.
-- [ ] An L&D member can create, edit and delete L&D events but gets 403 on Impact events, and the reverse.
-- [ ] Event team cannot be changed by a team member, even by editing the request.
-- [ ] 20 simultaneous bookings on a 5-seat event produce exactly 5 bookings.
-- [ ] Booking a past, closed or full event is refused; the user cannot hold two seats in one event.
-- [ ] Booking an event that overlaps one you already hold is refused with the clashing event named; back-to-back events are allowed; two parallel bookings of overlapping events by one user leave exactly one.
-- [ ] Creating or editing an event without an end time, or with an end that is not after the start, is rejected.
-- [ ] No email address appears in the source code or repo; changing `SUPER_ADMIN_EMAILS` affects only users created afterwards.
-- [ ] Cancelling frees the seat and the card updates within 15 seconds on another browser.
-- [ ] The super admin can invite an email with a role, change a role, remove a user, and cannot remove the last super admin.
-- [ ] A user invited as Impact member has that role at first login.
-- [ ] CSV export contains only events the user may manage.
-- [ ] The container starts from the Docker image, passes `/api/health`, and reads and writes blobs using managed identity with no storage keys in settings.
-- [ ] Keyboard-only use works for booking and the event dialog; focus is visible; reduced-motion is respected.
+- [x] Home page matches the artifact in light and dark mode: cards, team covers, seat dots, legend, chips, banner.
+- [ ] A signed-out visitor is sent to Microsoft sign-in; an account from another tenant cannot sign in. *(Locally verified: redirect and 401 in Playwright, tenant check in Vitest, container smoke test in CI, template has no keys. Final check after the first Azure deployment, see docs/deploy.md section 10.)*
+- [x] First login creates `users/{oid}.json` with role `user` and shows the welcome page once; the second login goes straight to the home page.
+- [x] A regular user sees no Edit, Delete, Add or Organizer tools, and direct API calls to create, edit or delete return 403.
+- [x] An L&D member can create, edit and delete L&D events but gets 403 on Impact events, and the reverse.
+- [x] Event team cannot be changed by a team member, even by editing the request.
+- [x] 20 simultaneous bookings on a 5-seat event produce exactly 5 bookings.
+- [x] Booking a past, closed or full event is refused; the user cannot hold two seats in one event.
+- [x] Booking an event that overlaps one you already hold is refused with the clashing event named; back-to-back events are allowed; two parallel bookings of overlapping events by one user leave exactly one.
+- [x] Creating or editing an event without an end time, or with an end that is not after the start, is rejected.
+- [x] No email address appears in the source code or repo; changing `SUPER_ADMIN_EMAILS` affects only users created afterwards.
+- [x] Cancelling frees the seat and the card updates within 15 seconds on another browser.
+- [x] The super admin can invite an email with a role, change a role, remove a user, and cannot remove the last super admin.
+- [x] A user invited as Impact member has that role at first login.
+- [x] CSV export contains only events the user may manage.
+- [ ] The container starts from the Docker image, passes `/api/health`, and reads and writes blobs using managed identity with no storage keys in settings. *(Locally verified: redirect and 401 in Playwright, tenant check in Vitest, container smoke test in CI, template has no keys. Final check after the first Azure deployment, see docs/deploy.md section 10.)*
+- [x] Keyboard-only use works for booking and the event dialog; focus is visible; reduced-motion is respected.
 
 ## Risks and open questions
 

@@ -4,6 +4,7 @@
  * rules hold whatever the client sends.
  */
 import 'server-only';
+import { log } from './log';
 import { randomUUID } from 'node:crypto';
 import { HttpError } from './errors';
 import { bookingsPath, EVENT_ID_RE, eventPath } from './paths';
@@ -64,6 +65,7 @@ export async function createEvent(user: User, body: unknown): Promise<SeatEvent>
   const now = new Date().toISOString();
   const event: SeatEvent = { ...input, team, id: newEventId(), createdBy: user.oid, createdAt: now, updatedAt: now };
   await putJson(eventPath(event.id), event, { ifNoneMatch: '*' });
+  log.info('event.created', { by: user.oid, eventId: event.id, team });
   return event;
 }
 
@@ -96,6 +98,7 @@ export async function updateEvent(user: User, id: string, body: unknown): Promis
   if (updated.date !== before.date || updated.start !== before.start || updated.end !== before.end) {
     await syncReservationTimes(await attendeeUids(id), updated);
   }
+  log.info('event.updated', { by: user.oid, eventId: id });
   return updated;
 }
 
@@ -107,4 +110,5 @@ export async function deleteEvent(user: User, id: string): Promise<void> {
   await removeEventFromReservations(uids, id);
   // If this second delete fails, getHomeData treats the bookings blob as an orphan.
   await deleteBlob(bookingsPath(id)).catch(() => undefined);
+  log.info('event.deleted', { by: user.oid, eventId: id, attendees: uids.length });
 }

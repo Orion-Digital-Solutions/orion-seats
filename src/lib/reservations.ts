@@ -5,6 +5,7 @@
 import 'server-only';
 import { bookingsPath, reservationsPath } from './paths';
 import { BookingsSchema, ReservationsSchema, type ReservationItem } from './schemas';
+import { log } from './log';
 import { getJson, NO_CHANGE, updateJson } from './storage';
 import type { SeatEvent } from './types';
 
@@ -25,7 +26,7 @@ export async function removeReservation(uid: string, eventId: string): Promise<v
 async function forEachUid(uids: string[], fn: (uid: string) => Promise<void>, what: string) {
   const results = await Promise.allSettled(uids.map(fn));
   results.forEach((r, i) => {
-    if (r.status === 'rejected') console.error(`[reservations] ${what} failed for ${uids[i]}`, r.reason);
+    if (r.status === 'rejected') log.error('reservations.sync_failed', { what, oid: uids[i], error: r.reason });
   });
 }
 

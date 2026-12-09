@@ -89,3 +89,20 @@ describe('/api/events/[id]/attendees/[uid]', () => {
     expect((await attendeeRoute.DELETE(req, ctx2(eventId, 'victim'))).status).toBe(404);
   });
 });
+
+describe('rate limit', () => {
+  it('the 11th booking action in 10 s gets 429 with Retry-After, before any storage work', async () => {
+    const { resetRateLimits } = await import('@/lib/rate-limit');
+    resetRateLimits();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    as('user', 'r-fast');
+    // Cancel without a seat is harmless; it still counts as a booking action.
+    for (let i = 0; i < 10; i++) expect((await bookRoute.DELETE(req, ctx(eventId))).status).not.toBe(429);
+    const res = await bookRoute.POST(req, ctx('enotreal1'));
+    expect(res.status).toBe(429); // not 404: the limit is checked before the event is loaded
+    expect(Number(res.headers.get('retry-after'))).toBeGreaterThanOrEqual(1);
+    expect((await res.json()).error).toMatch(/going a bit fast/);
+    warn.mockRestore();
+    resetRateLimits();
+  });
+});

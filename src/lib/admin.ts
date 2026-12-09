@@ -11,6 +11,7 @@ import { BookingsSchema, EventRecordSchema, InviteSchema, RoleSchema, UserSchema
 import { deleteBlob, getJson, listJson, NO_CHANGE, updateJson } from './storage';
 import { DEFAULT_TIMEZONE, isPast, wallClock } from './time';
 import type { Invite, Role, User } from './types';
+import { log } from './log';
 import { invalidateUser, inviteKey, normalizeEmail, userPath } from './users';
 
 export interface PendingInvite extends Invite { key: string }
@@ -73,6 +74,7 @@ export async function inviteAccount(user: User, body: unknown): Promise<PendingI
     if (prev?.role === role) return NO_CHANGE;
     return { email, role, createdBy: user.oid, createdAt: prev?.createdAt ?? new Date().toISOString() };
   });
+  log.info('invite.saved', { by: user.oid, role });
   return { ...(res.data as Invite), key };
 }
 
@@ -80,6 +82,7 @@ export async function cancelInvite(user: User, key: string): Promise<void> {
   assertAdmin(user);
   if (!INVITE_KEY_RE.test(key)) throw new HttpError(404, 'Invite not found');
   await deleteBlob(`invites/${key}.json`);
+  log.info('invite.cancelled', { by: user.oid });
 }
 
 export async function changeRole(user: User, oid: string, body: unknown): Promise<User> {
@@ -94,6 +97,7 @@ export async function changeRole(user: User, oid: string, body: unknown): Promis
     return u.role === role ? NO_CHANGE : { ...u, role: role as Role };
   });
   invalidateUser(oid);
+  log.info('user.role_changed', { by: user.oid, oid, from: target.role, to: role });
   return res.data as User;
 }
 
@@ -125,4 +129,5 @@ export async function removeUser(user: User, oid: string): Promise<void> {
   await deleteBlob(reservationsPath(oid)).catch(() => undefined);
   await deleteBlob(userPath(oid));
   invalidateUser(oid);
+  log.info('user.removed', { by: user.oid, oid });
 }

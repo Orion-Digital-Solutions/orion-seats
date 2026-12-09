@@ -1,0 +1,673 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion Seats · What’s happening at Orion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --surface-2:#EEF2F7; --ink:#011B3C; --muted:#364153;
+  --line:#E5E7EB; --line-strong:#B9C3D0; --accent:#184C7E; --seat:#184C7E;
+  --jade:#0D9488; --jade-ink:#0B7A70; --jade-tint:rgba(13,148,136,.08);
+  --orange:#F4A261; --orange-ink:#9A4A0F; --orange-tint:rgba(244,162,97,.12);
+  --btn:#F4A261; --btn-ink:#011B3C; --glow:transparent;
+  --logo-light:block; --logo-dark:none;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#011B3C; --surface:rgba(255,255,255,.035); --surface-2:rgba(255,255,255,.06); --ink:#FFFFFF; --muted:#B4C0D3;
+    --line:rgba(255,255,255,.1); --line-strong:rgba(255,255,255,.28); --accent:#70E9FF; --seat:#70E9FF;
+    --jade:#0D9488; --jade-ink:#2CC4B5; --jade-tint:rgba(13,148,136,.14);
+    --orange:#F4A261; --orange-ink:#F4A261; --orange-tint:rgba(244,162,97,.1);
+    --btn:#F4A261; --btn-ink:#011B3C; --glow:rgba(112,233,255,.07);
+    --logo-light:none; --logo-dark:block;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#011B3C; --surface:rgba(255,255,255,.035); --surface-2:rgba(255,255,255,.06); --ink:#FFFFFF; --muted:#B4C0D3;
+  --line:rgba(255,255,255,.1); --line-strong:rgba(255,255,255,.28); --accent:#70E9FF; --seat:#70E9FF;
+  --jade:#0D9488; --jade-ink:#2CC4B5; --jade-tint:rgba(13,148,136,.14);
+  --orange:#F4A261; --orange-ink:#F4A261; --orange-tint:rgba(244,162,97,.1);
+  --btn:#F4A261; --btn-ink:#011B3C; --glow:rgba(112,233,255,.07);
+  --logo-light:none; --logo-dark:block;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:400 16px/1.6 Outfit,"Segoe UI",system-ui,sans-serif;
+  background-image:radial-gradient(ellipse 900px 600px at 50% -280px,var(--glow),transparent 70%);
+  background-repeat:no-repeat; min-height:100%;
+}
+img{max-width:100%}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0 8px}
+.logo{height:30px;width:auto}
+.logo.on-light{display:var(--logo-light)} .logo.on-dark{display:var(--logo-dark)}
+.wordmark{font-weight:700;font-size:22px;letter-spacing:-.02em}
+
+.intro{padding:40px 0 28px;max-width:760px}
+h1{font-weight:800;font-size:clamp(38px,6vw,64px);line-height:1.02;letter-spacing:-.03em;margin:0}
+h1 .when{display:block;color:var(--accent);font-weight:700}
+.meta{margin:14px 0 0;color:var(--muted);font-size:18px}
+
+.status{margin:28px 0 8px;padding:18px 20px;border-left:3px solid var(--orange);background:var(--orange-tint);border-radius:0 10px 10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;justify-content:space-between}
+.status.booked{border-left-color:var(--jade);background:var(--jade-tint)}
+.status.closed{border-left-color:var(--line-strong);background:var(--surface-2)}
+.status strong{font-weight:600;font-size:18px;display:block}
+.status span{color:var(--muted)}
+
+.note{margin:16px 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:var(--surface)}
+
+.sessions{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px;margin-top:28px;padding:6px}
+.session{--team:var(--team-ld);background:linear-gradient(155deg,rgb(var(--team) / .10),rgb(var(--team) / .02) 45%,rgb(var(--team) / .05)),var(--surface);border:1px solid rgb(var(--team) / .55);border-radius:16px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px;position:relative;isolation:isolate;box-shadow:0 0 0 2px rgb(var(--team) / .06),0 0 16px -4px rgb(var(--team) / .35),inset 0 1px 0 rgb(255 255 255 / .18),inset 0 0 20px rgb(var(--team) / .06);-webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%);transition:box-shadow .35s ease,border-color .35s ease,transform .35s ease}
+.session:hover,.session:focus-within{border-color:rgb(var(--team) / .9);box-shadow:0 0 0 3px rgb(var(--team) / .14),0 0 26px 0 rgb(var(--team) / .55),0 0 60px -10px rgb(var(--team) / .5),inset 0 1px 0 rgb(255 255 255 / .3),inset 0 0 30px rgb(var(--team) / .14)}
+@media (prefers-reduced-motion:no-preference){.session:hover{transform:translateY(-2px)}}
+.session::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgb(255 255 255 / .08),rgb(255 255 255 / 0) 28%),radial-gradient(120% 60% at 0% 0%,rgb(var(--team) / .10),transparent 60%)}
+.session.team-impact{--team:var(--team-impact)}
+.cover{margin:-22px -22px 2px;min-height:76px;border-radius:15px 15px 0 0;display:flex;align-items:center;gap:12px;padding:14px 18px;color:#fff;overflow:hidden;transition:filter .35s ease}
+.session:hover .cover,.session:focus-within .cover{filter:saturate(1.2) brightness(1.08)}
+.team-ld .cover{background:
+  radial-gradient(circle at 74% 34%,rgb(112 233 255 / .95) 0 2.5px,transparent 3.5px),
+  radial-gradient(circle at 86% 64%,rgb(112 233 255 / .8) 0 2px,transparent 3px),
+  radial-gradient(circle at 63% 70%,rgb(255 255 255 / .6) 0 1.5px,transparent 2.5px),
+  repeating-linear-gradient(0deg,rgb(255 255 255 / .08) 0 1px,transparent 1px 16px),
+  repeating-linear-gradient(90deg,rgb(255 255 255 / .08) 0 1px,transparent 1px 16px),
+  linear-gradient(120deg,#011B3C,#0B5A7A 60%,#1BA5C4)}
+.team-impact .cover{background:
+  radial-gradient(circle at 84% 28%,rgb(255 255 255 / .6) 0 2px,transparent 3px),
+  radial-gradient(circle at 71% 70%,rgb(255 214 102 / .95) 0 2.5px,transparent 3.5px),
+  radial-gradient(circle at 93% 74%,rgb(255 255 255 / .55) 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 61% 26%,rgb(112 233 255 / .85) 0 2px,transparent 3px),
+  radial-gradient(circle at 78% 50%,rgb(244 162 97 / .9) 0 2px,transparent 3px),
+  repeating-linear-gradient(-45deg,rgb(255 255 255 / .09) 0 8px,transparent 8px 20px),
+  linear-gradient(120deg,#2A0F5C,#6D28D9 55%,#A855F7)}
+.cover-icon{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgb(255 255 255 / .14);border:1px solid rgb(255 255 255 / .35);box-shadow:inset 0 1px 0 rgb(255 255 255 / .3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.team-impact .cover-icon{border-radius:50%}
+.cover-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cover-txt{display:flex;flex-direction:column;line-height:1.2;flex:1;min-width:0}
+.cover-txt b{font-weight:700;font-size:16px;letter-spacing:.01em}
+.cover-txt span{font:500 12px/1.4 Inter,"Segoe UI",sans-serif;opacity:.85}
+.cover-mine{font:600 12px/1 Inter,"Segoe UI",sans-serif;background:#fff;color:#0B7A70;padding:7px 10px;border-radius:999px;white-space:nowrap}
+.session h2{font-weight:700;font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 13px/1.5 Inter,"Segoe UI",sans-serif;color:var(--muted)}
+.desc{margin:0;color:var(--muted)}
+
+.seats{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0}
+.seat{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--line-strong)}
+.seat.taken{background:var(--seat);border-color:var(--seat);transition:background-color .4s,border-color .4s}
+:root{--team-ld:8 145 178;--team-impact:124 58 237}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--team-ld:112 233 255;--team-impact:176 140 255}}
+:root[data-theme="dark"]{--team-ld:112 233 255;--team-impact:176 140 255}
+:root{--spec-l:34%}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--spec-l:62%}}
+:root[data-theme="dark"]{--spec-l:62%}
+.legend{display:flex;align-items:center;gap:10px;margin-top:16px;font:500 13px/1.4 Inter,"Segoe UI",sans-serif;color:var(--muted)}
+.legend i{width:160px;max-width:40vw;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(130,72%,44%),hsl(97,72%,44%),hsl(65,72%,44%),hsl(32,72%,44%),hsl(0,72%,44%))}
+.seat.you{background:var(--jade);border-color:var(--jade);opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--jade)}
+.bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--seat)}
+
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:6px}
+.left{font-weight:600;font-size:16px}
+.left.plenty{color:var(--jade-ink)} .left.low{color:var(--orange-ink)} .left.none{color:#D9532B}
+
+.btn{appearance:none;border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px;cursor:pointer;background:var(--btn);color:var(--btn-ink);white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn[disabled]{cursor:not-allowed;opacity:.5;filter:none}
+.btn.quiet{background:transparent;color:var(--ink);border:1px solid var(--line-strong)}
+.btn.danger{background:transparent;color:var(--orange-ink);border:1px solid var(--orange)}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:8px}
+.linkish{appearance:none;background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+
+details.roster{border-top:1px solid var(--line);padding-top:10px}
+details.roster summary{cursor:pointer;color:var(--muted);font-size:14px}
+.roster ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.roster li{display:flex;align-items:center;gap:10px;font-size:15px}
+.roster li img{width:24px;height:24px;border-radius:50%;flex:none;background:var(--surface-2)}
+.roster li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-row{display:flex;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:12px}
+
+.org{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:var(--surface)}
+.org h2{font-size:20px;margin:0 0 4px;font-weight:700}
+.org p.hint{margin:0 0 16px;color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:5px;font:500 13px/1.4 Inter,sans-serif;color:var(--muted)}
+.f input,.f textarea,.f select{background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:9px 11px;font-size:16px;font-family:Outfit,sans-serif;color:var(--ink);width:100%}
+.f textarea{min-height:80px;resize:vertical}
+.check{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:4px}
+.org-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.org-stats{display:flex;flex-wrap:wrap;gap:24px;margin:0 0 16px}
+.org-stats div{font-size:14px;color:var(--muted)}
+.org-stats b{display:block;font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.2}
+
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(1,27,60,.55)}
+dialog form{padding:22px;display:flex;flex-direction:column;gap:12px}
+dialog h2{margin:0 0 4px;font-size:22px}
+
+.empty{grid-column:1/-1;border:1px dashed var(--line-strong);border-radius:14px;padding:32px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:500;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(1,27,60,.25);z-index:20}
+.toast.ok{background:var(--jade);color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+@media (max-width:520px){.wrap{padding:0 16px 48px}.intro{padding-top:24px}.sessions{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.session.just{animation:pop .5s ease-out}@keyframes pop{0%{box-shadow:inset 0 0 0 1px var(--jade),0 0 0 0 rgba(13,148,136,.45)}100%{box-shadow:inset 0 0 0 1px var(--jade),0 0 0 14px rgba(13,148,136,0)}}}
+
+button,input,textarea,select{font:inherit;color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{appearance:none;border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px/1 Outfit,"Segoe UI",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:9px;height:9px;border-radius:50%;background:rgb(var(--dot))}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.when-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:600 14px/1.4 Inter,"Segoe UI",sans-serif;color:rgb(var(--team))}
+.rel{font:600 11px/1 Inter,"Segoe UI",sans-serif;letter-spacing:.02em;padding:5px 8px;border-radius:999px;background:rgb(var(--team) / .12);color:var(--ink)}
+.rel.now{background:#16A34A;color:#fff}
+.session.past{opacity:.55;filter:saturate(.4)}
+.session.past:hover{transform:none}
+.past-toggle{grid-column:1/-1;justify-self:center;margin-top:6px}
+.closed-note{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><img class="logo on-light" src="/_blob/85124bf0ae3129290d7357daf10fe57c" alt="Orion"><img class="logo on-dark" src="/_blob/340c2f7fc46b47f98eb805cd3bfdae49" alt="Orion"></div>
+    <button class="btn quiet small" id="orgToggle" hidden>Organizer tools</button>
+  </header>
+
+  <section class="intro">
+    <h1>Orion Seats<span class="when">What’s happening at Orion</span></h1>
+    <p class="meta">Trainings, sports and team activities all year round. Find what’s on and grab your seat before it’s gone.</p>
+    <div id="status" class="status" hidden></div>
+    <div class="legend" aria-hidden="true"><span>Plenty of seats</span><i></i><span>Full</span></div>
+    <div class="chips" role="group" aria-label="Filter events">
+      <button class="chip" data-f="all" aria-pressed="true">All events</button>
+      <button class="chip" data-f="ld" aria-pressed="false" style="--dot:var(--team-ld)"><i></i>L&amp;D</button>
+      <button class="chip" data-f="impact" aria-pressed="false" style="--dot:var(--team-impact)"><i></i>Impact Team</button>
+      <button class="chip" data-f="mine" aria-pressed="false">My seats</button>
+    </div>
+  </section>
+
+  <section class="org" id="orgPanel" hidden>
+    <h2>Organizer tools</h2>
+    <p class="hint">Only owners and editors of this page see this panel.</p>
+    <div class="org-stats" id="orgStats"></div>
+    <div class="org-actions">
+      <button class="btn" id="addEvent">Add an event</button>
+      <button class="btn quiet" id="exportCsv" hidden>Download attendee list (CSV)</button>
+      <button class="btn danger" id="clearDemo" hidden>Remove demo bookings</button>
+    </div>
+  </section>
+
+  <div class="note" id="note" hidden></div>
+  <section class="sessions" id="list" aria-live="polite"></section>
+</div>
+
+<dialog id="dlg">
+  <form id="dlgForm" method="dialog">
+    <h2 id="dlgTitle">Add an event</h2>
+    <label class="f">Event title<input name="title" required maxlength="100"></label>
+    <label class="f">Organizer<select name="team"><option value="ld">L&amp;D (trainings and work events)</option><option value="impact">Impact Team (fun and sport)</option></select></label>
+    <div class="grid2">
+      <label class="f">Date<input name="date" type="date" required></label>
+      <label class="f">Starts<input name="start" type="time" required></label>
+      <label class="f">Ends<input name="end" type="time"></label>
+    </div>
+    <div class="grid2">
+      <label class="f">Host or trainer<input name="host" maxlength="80"></label>
+      <label class="f">Location<input name="room" maxlength="80"></label>
+    </div>
+    <label class="f">Seats<input name="capacity" type="number" min="1" max="500" required></label>
+    <label class="f">Short description<textarea name="description" maxlength="400"></textarea></label>
+    <label class="check"><input type="checkbox" name="open"> Registration open</label>
+    <p class="desc" id="dlgHint" hidden></p>
+    <div class="org-actions">
+      <button class="btn" type="submit" value="save">Save event</button>
+      <button class="btn quiet" type="button" id="dlgCancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const tabId = Math.random().toString(36).slice(2, 10);
+const TEAMS = { ld: 'L&D', impact: 'Impact Team' };
+const TEAM_SUB = { ld: 'Learning and development', impact: 'Fun and sport' };
+const teamOf = e => (e && e.team === 'impact') ? 'impact' : 'ld';
+const ICONS = {
+  ld: '<svg viewBox="0 0 24 24"><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/></svg>',
+  impact: '<svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>'
+};
+
+const S = {
+  db:null, user:null, dl:null, me:null, isAdmin:false, canWrite:null, readOnly:false,
+  events:[], rsvps:new Map(), ready:{e:false,r:false}, connected:false,
+  busy:null, openRosters:new Set(), confirmKey:null, orgOpen:false, justBooked:null,
+  editing:null, loadingNote:false, filter:'all', showPast:false
+};
+
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs || {})){
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids){ if (c != null && c !== false) n.append(c); }
+  return n;
+}
+let toastTimer;
+function toast(msg, kind){
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (kind ? ' ' + kind : ''); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 4200);
+}
+function note(msg){ const n = $('#note'); if (!msg){ n.hidden = true; return; } n.textContent = msg; n.hidden = false; }
+function spectrum(r){ r = Math.max(0, Math.min(1, r || 0)); return 'hsl(' + Math.round(130 * (1 - r)) + ',72%,44%)'; }
+
+/* ---------- time ---------- */
+function startOf(e){ return e.date ? new Date(`${e.date}T${e.start || '00:00'}`) : null; }
+function endOf(e){ return e.date ? new Date(`${e.date}T${e.end || e.start || '23:59'}`) : null; }
+function isPast(e){ const end = endOf(e); return !!end && end < new Date(); }
+function isNow(e){ const s = startOf(e), en = endOf(e), n = new Date(); return !!s && s <= n && n <= en; }
+function fmtDate(e){
+  if (!e.date) return 'Date to be announced';
+  const d = new Date(`${e.date}T00:00`);
+  const day = d.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+  return e.start ? `${day} · ${e.start}${e.end ? '–' + e.end : ''}` : day;
+}
+function relLabel(e){
+  if (!e.date) return null;
+  if (isNow(e)) return ['Happening now', 'now'];
+  if (isPast(e)) return ['Ended', ''];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(`${e.date}T00:00`);
+  const days = Math.round((d - today) / 86400000);
+  if (days === 0) return ['Today', ''];
+  if (days === 1) return ['Tomorrow', ''];
+  if (days < 7) return [`In ${days} days`, ''];
+  if (days < 14) return ['Next week', ''];
+  return null;
+}
+const sortKey = e => e.date ? `${e.date}T${e.start || '00:00'}` : '9999';
+
+/* ---------- data helpers ---------- */
+function rosterMap(){
+  const ids = new Set(S.events.map(e => e.id));
+  const r = {};
+  for (const [uid, doc] of S.rsvps){
+    const evs = (doc && doc.events) || {};
+    for (const [eid, at] of Object.entries(evs)){
+      if (!ids.has(eid) || !at) continue;
+      (r[eid] ||= []).push({uid, at:Number(at)||0, name: doc.name || ''});
+    }
+  }
+  for (const k in r) r[k].sort((a,b) => a.at - b.at);
+  return r;
+}
+const myEvents = () => (S.me && S.rsvps.get(S.me)?.events) || {};
+const canBook = () => !!(S.db && S.me && S.canWrite !== false && !S.readOnly);
+const regOpen = e => e.open !== false && !isPast(e);
+
+/* ---------- render ---------- */
+function render(){
+  const roster = rosterMap();
+  const mine = myEvents();
+  renderStatus(mine);
+  renderOrg(roster);
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === S.filter)));
+
+  const list = $('#list'); list.replaceChildren();
+  if (!S.connected) return;
+  if (!S.events.length){
+    if (S.ready.e) list.append(el('div', {class:'empty', text: S.isAdmin ? 'No events yet. Use “Add an event” in Organizer tools to post the first one.' : 'Nothing posted yet. Check back soon.'}));
+    return;
+  }
+  const match = e => S.filter === 'all' || (S.filter === 'mine' ? !!mine[e.id] : teamOf(e) === S.filter);
+  const sorted = [...S.events].sort((a,b) => sortKey(a).localeCompare(sortKey(b)));
+  const upcoming = sorted.filter(e => !isPast(e) && match(e));
+  const past = sorted.filter(e => isPast(e) && match(e)).reverse();
+
+  if (!upcoming.length) list.append(el('div', {class:'empty', text: S.filter === 'mine' ? 'You haven’t reserved any upcoming events yet.' : 'No upcoming events here right now.'}));
+  for (const e of upcoming) list.append(card(e, roster[e.id] || [], mine));
+  if (past.length){
+    list.append(el('button', {class:'btn quiet small past-toggle', onclick: () => { S.showPast = !S.showPast; render(); }}, S.showPast ? 'Hide past events' : `Show past events (${past.length})`));
+    if (S.showPast) for (const e of past) list.append(card(e, roster[e.id] || [], mine));
+  }
+  fillNames();
+  S.justBooked = null;
+}
+
+function renderStatus(mine){
+  const box = $('#status');
+  if (!S.connected){ box.hidden = true; return; }
+  box.hidden = false; box.replaceChildren();
+  const ups = S.events.filter(e => mine[e.id] && !isPast(e)).sort((a,b) => sortKey(a).localeCompare(sortKey(b)));
+  if (ups.length){
+    const n = ups[0];
+    box.className = 'status booked';
+    box.append(el('div', {}, el('strong', {text: `You have ${ups.length} upcoming seat${ups.length === 1 ? '' : 's'}`}),
+      el('span', {text: `Next: ${n.title}, ${fmtDate(n)}${n.room ? ' · ' + n.room : ''}`})));
+    return;
+  }
+  box.className = 'status';
+  let sub = 'Reserve a seat in any training or activity. You can join as many events as you like.';
+  if (!S.me) sub = 'Sign in to claude.ai to reserve a seat.';
+  else if (S.canWrite === false || S.readOnly) sub = 'You can see what’s on but can’t reserve yet. Ask the organizer for Contributor access to this page.';
+  box.append(el('div', {}, el('strong', {text:'Find something to join'}), el('span', {text: sub})));
+}
+
+function cover(e, isMine){
+  const k = teamOf(e);
+  const ic = el('span', {class:'cover-icon', 'aria-hidden':'true'}); ic.innerHTML = ICONS[k];
+  const c = el('div', {class:'cover'}, ic, el('div', {class:'cover-txt'}, el('b', {text: TEAMS[k]}), el('span', {text: TEAM_SUB[k]})));
+  if (isMine) c.append(el('span', {class:'cover-mine', text:'Your seat'}));
+  return c;
+}
+
+function card(e, people, mine){
+  const cap = Math.max(0, Number(e.capacity) || 0);
+  const taken = people.length;
+  const left = Math.max(0, cap - taken);
+  const isMine = !!mine[e.id];
+  const past = isPast(e);
+  const art = el('article', {class: 'session team-' + teamOf(e) + (isMine ? ' mine' : '') + (past ? ' past' : '') + (S.justBooked === e.id ? ' just' : '') + (cap && left === 0 ? ' full' : '')});
+  art.append(cover(e, isMine));
+
+  const when = el('div', {class:'when-line'}, el('span', {text: fmtDate(e)}));
+  const rel = relLabel(e);
+  if (rel) when.append(el('span', {class:'rel ' + rel[1], text: rel[0]}));
+  art.append(when);
+  art.append(el('h2', {text: e.title || 'Untitled event'}));
+  const facts = el('div', {class:'facts'});
+  if (e.host) facts.append(el('span', {text:`Hosted by ${e.host}`}));
+  if (e.room) facts.append(el('span', {text:e.room}));
+  facts.append(el('span', {text:`${cap} seats`}));
+  art.append(facts);
+  if (e.description) art.append(el('p', {class:'desc', text:e.description}));
+
+  const youIdx = people.findIndex(p => p.uid === S.me);
+  const col = spectrum(cap ? taken / cap : 0);
+  if (cap <= 80){
+    const seats = el('div', {class:'seats', role:'img', 'aria-label': `${taken} of ${cap} seats taken`});
+    for (let i = 0; i < Math.max(cap, taken); i++){
+      const s = el('span', {class:'seat' + (i < taken ? ' taken' : '') + (i === youIdx ? ' you' : '')});
+      if (i < taken && i !== youIdx){ s.style.backgroundColor = col; s.style.borderColor = col; }
+      seats.append(s);
+    }
+    art.append(seats);
+  } else {
+    const bar = el('div', {class:'bar', role:'img', 'aria-label': `${taken} of ${cap} seats taken`});
+    const fill = el('i'); fill.style.background = col; fill.style.width = Math.min(100, cap ? taken / cap * 100 : 0) + '%';
+    bar.append(fill); art.append(bar);
+  }
+
+  const foot = el('div', {class:'foot'});
+  const hue = Math.round(130 * (1 - (cap ? Math.min(1, taken / cap) : 0)));
+  const leftEl = el('span', {class:'left', text: past ? `${taken} attended` : left === 0 ? 'Full' : `${left} of ${cap} seats left`});
+  if (!past) leftEl.style.color = `hsl(${hue} 72% var(--spec-l))`; else leftEl.style.color = 'var(--muted)';
+  foot.append(leftEl);
+
+  const busy = S.busy === e.id;
+  if (past){
+    // no actions on past events
+  } else if (isMine){
+    foot.append(el('button', {class:'btn quiet', disabled: !!S.busy || !regOpen(e), onclick: () => cancelMine(e)}, busy ? 'Cancelling…' : 'Cancel my seat'));
+  } else if (!regOpen(e)){
+    foot.append(el('span', {class:'closed-note', text:'Registration closed'}));
+  } else {
+    const blocked = !canBook() || left === 0 || !!S.busy;
+    const btn = el('button', {class:'btn', disabled: blocked, onclick: () => reserve(e)}, busy ? 'Reserving…' : left === 0 ? 'Full' : 'Reserve a seat');
+    btn.style.background = `hsl(${hue} 72% 44%)`;
+    btn.style.color = (hue >= 35 && hue <= 115) ? '#011B3C' : '#FFFFFF';
+    foot.append(btn);
+  }
+  art.append(foot);
+
+  if (people.length){
+    const d = el('details', {class:'roster', open: S.openRosters.has(e.id)});
+    d.addEventListener('toggle', () => d.open ? S.openRosters.add(e.id) : S.openRosters.delete(e.id));
+    d.append(el('summary', {text: `${past ? 'Who went' : 'See who’s going'} (${people.length})`}));
+    const ul = el('ul');
+    for (const p of people){
+      const li = el('li', {'data-uid': p.uid, 'data-name': p.name || null}, el('img', {alt:''}), el('span', {class:'nm', text: p.name || '…'}));
+      if (S.isAdmin){
+        const key = 'rm:' + e.id + ':' + p.uid;
+        li.append(el('button', {class:'linkish', onclick: () => removeAttendee(e, p.uid, key)}, S.confirmKey === key ? 'Confirm remove' : 'Remove'));
+      }
+      ul.append(li);
+    }
+    d.append(ul); art.append(d);
+  }
+
+  if (S.isAdmin){
+    const key = 'del:' + e.id;
+    art.append(el('div', {class:'admin-row'},
+      el('button', {class:'btn quiet small', onclick: () => openDialog(e)}, 'Edit'),
+      el('button', {class:'btn danger small', onclick: () => deleteEvent(e, key)}, S.confirmKey === key ? 'Confirm delete' : 'Delete')));
+  }
+  return art;
+}
+
+async function fillNames(){
+  const nodes = [...document.querySelectorAll('[data-uid]')];
+  const ids = [...new Set(nodes.map(n => n.dataset.uid))];
+  if (!ids.length) return;
+  let ps = {};
+  if (S.user){ try { ps = (await S.user.profiles(ids)) || {}; } catch (err) { ps = {}; } }
+  for (const n of nodes){
+    const p = ps[n.dataset.uid];
+    const nm = n.querySelector('.nm'); const img = n.querySelector('img');
+    if (!p || !p.name){ if (nm) nm.textContent = n.dataset.name || 'Someone'; continue; }
+    if (nm) nm.textContent = p.isMe ? `${p.name} (you)` : p.name;
+    if (img && p.avatarUrl) img.src = p.avatarUrl;
+  }
+}
+
+function renderOrg(roster){
+  $('#orgToggle').hidden = !S.isAdmin;
+  $('#orgToggle').textContent = S.orgOpen ? 'Hide organizer tools' : 'Organizer tools';
+  const panel = $('#orgPanel');
+  panel.hidden = !(S.isAdmin && S.orgOpen);
+  if (panel.hidden) return;
+  const ups = S.events.filter(e => !isPast(e));
+  const cap = ups.reduce((s,e) => s + (Number(e.capacity)||0), 0);
+  const booked = ups.reduce((s,e) => s + (roster[e.id] || []).length, 0);
+  $('#orgStats').replaceChildren(
+    el('div', {}, el('b', {text:String(ups.length)}), 'upcoming events'),
+    el('div', {}, el('b', {text:String(booked)}), 'seats booked'),
+    el('div', {}, el('b', {text:String(Math.max(0, cap - booked))}), 'seats still open'));
+  $('#exportCsv').hidden = !S.dl || !Object.keys(roster).length;
+  $('#clearDemo').hidden = ![...S.rsvps.values()].some(d => d && d.demo);
+  $('#clearDemo').textContent = S.confirmKey === 'demo' ? 'Confirm: remove demo bookings' : 'Remove demo bookings';
+}
+
+/* ---------- actions ---------- */
+function writeFailed(err){
+  const code = err && err.code;
+  if (code === 'invalid_argument'){ S.readOnly = true; toast('You don’t have permission to change this. Ask the organizer for Contributor access.'); }
+  else if (code === 'quota_exceeded') toast('Storage is full. Contact the organizer.');
+  else if (code === 'revoked') toast('Your access to this page changed.');
+  else toast('That didn’t save. Check your connection and try again.');
+}
+
+async function reserve(e){
+  if (S.busy || !canBook()) return;
+  S.busy = e.id; render();
+  try {
+    const lock = S.db.doc('locks/' + e.id);
+    let got = false;
+    for (let i = 0; i < 16 && !got; i++){
+      const r = await lock.acquire({holder: S.me + '-' + tabId, ttlMs: 1500});
+      got = r.acquired;
+      if (!got) await sleep(250 + Math.random() * 450);
+    }
+    if (!got){ toast('Many people are booking this event right now. Try again in a few seconds.'); return; }
+    const snap = await S.db.collection('rsvps').get();
+    let others = 0, mineDoc = null;
+    for (const d of snap.docs){
+      const v = d.data();
+      if (d.id === S.me){ mineDoc = v; continue; }
+      if (v && v.events && v.events[e.id]) others++;
+    }
+    if (others >= (Number(e.capacity) || 0)){ toast(`${e.title} just filled up.`); return; }
+    const events = {...((mineDoc && mineDoc.events) || {}), [e.id]: Date.now()};
+    await S.db.doc('rsvps/' + S.me).set({events});
+    S.justBooked = e.id;
+    toast(`Seat reserved: ${e.title}`, 'ok');
+  } catch (err){ writeFailed(err); }
+  finally { S.busy = null; render(); }
+}
+
+async function cancelMine(e){
+  if (S.busy) return;
+  S.busy = e.id; render();
+  try {
+    const events = {...myEvents()}; delete events[e.id];
+    await S.db.doc('rsvps/' + S.me).set({events});
+    toast('Your seat is cancelled.');
+  } catch (err){ writeFailed(err); }
+  finally { S.busy = null; render(); }
+}
+
+function armConfirm(key){
+  if (S.confirmKey === key) return true;
+  S.confirmKey = key; render();
+  setTimeout(() => { if (S.confirmKey === key){ S.confirmKey = null; render(); } }, 4000);
+  return false;
+}
+
+async function removeAttendee(e, uid, key){
+  if (!armConfirm(key)) return;
+  S.confirmKey = null;
+  try {
+    const cur = S.rsvps.get(uid) || {};
+    const events = {...(cur.events || {})}; delete events[e.id];
+    await S.db.doc('rsvps/' + uid).set({...cur, events});
+    toast('Attendee removed.');
+  } catch (err){ writeFailed(err); }
+}
+
+async function deleteEvent(e, key){
+  if (!armConfirm(key)) return;
+  S.confirmKey = null;
+  try { await S.db.doc('events/' + e.id).delete(); toast('Event deleted.'); }
+  catch (err){ writeFailed(err); }
+}
+
+function openDialog(e){
+  S.editing = e || null;
+  const f = $('#dlgForm').elements;
+  $('#dlgTitle').textContent = e ? 'Edit event' : 'Add an event';
+  f.title.value = e?.title || ''; f.team.value = teamOf(e);
+  f.date.value = e?.date || ''; f.start.value = e?.start || ''; f.end.value = e?.end || '';
+  f.host.value = e?.host || ''; f.room.value = e?.room || '';
+  f.capacity.value = e?.capacity || 20; f.description.value = e?.description || '';
+  f.open.checked = e ? e.open !== false : true;
+  const booked = e ? (rosterMap()[e.id] || []).length : 0;
+  const hint = $('#dlgHint');
+  hint.hidden = !booked;
+  hint.textContent = booked ? `${booked} people are already booked. Lowering seats below that won’t remove anyone; it only stops new bookings.` : '';
+  $('#dlg').showModal();
+}
+$('#dlgCancel').addEventListener('click', () => $('#dlg').close());
+$('#dlgForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const f = ev.target.elements;
+  const e = S.editing;
+  const id = e ? e.id : 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+  const data = {
+    title: f.title.value.trim(), team: f.team.value === 'impact' ? 'impact' : 'ld',
+    date: f.date.value, start: f.start.value, end: f.end.value,
+    host: f.host.value.trim(), room: f.room.value.trim(),
+    capacity: Math.max(1, Math.min(500, parseInt(f.capacity.value, 10) || 1)),
+    description: f.description.value.trim(), open: f.open.checked
+  };
+  if (!data.title) return;
+  try { await S.db.doc('events/' + id).set(data); $('#dlg').close(); toast(e ? 'Event updated.' : 'Event posted.', 'ok'); }
+  catch (err){ writeFailed(err); }
+});
+
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { S.filter = c.dataset.f; render(); }));
+$('#orgToggle').addEventListener('click', () => { S.orgOpen = !S.orgOpen; render(); });
+$('#addEvent').addEventListener('click', () => openDialog(null));
+$('#exportCsv').addEventListener('click', async () => {
+  const roster = rosterMap();
+  const ids = [...S.rsvps.keys()];
+  let ps = {};
+  if (S.user){ try { ps = (await S.user.profiles(ids)) || {}; } catch (err) { ps = {}; } }
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['Event','Organizer','Date','Start','End','Location','Host','Attendee','Booked at'].map(q).join(',')];
+  const sorted = [...S.events].sort((a,b) => sortKey(a).localeCompare(sortKey(b)));
+  for (const e of sorted){
+    for (const p of (roster[e.id] || [])){
+      rows.push([e.title, TEAMS[teamOf(e)], e.date, e.start, e.end, e.room, e.host, ps[p.uid]?.name || p.name || 'Unknown', p.at ? new Date(p.at).toISOString() : ''].map(q).join(','));
+    }
+  }
+  try { await S.dl.save({filename:'orion-seats-attendees.csv', data: rows.join('\r\n')}); }
+  catch (err){ if (err?.code !== 'declined') toast('The file couldn’t be saved here.'); }
+});
+$('#clearDemo').addEventListener('click', async () => {
+  if (!armConfirm('demo')) return;
+  S.confirmKey = null; render();
+  try {
+    const snap = await S.db.collection('rsvps').where('demo', '==', true).get();
+    for (const d of snap.docs) await S.db.doc('rsvps/' + d.id).delete();
+    toast('Demo bookings removed.', 'ok');
+  } catch (err){ writeFailed(err); }
+});
+
+/* ---------- boot ---------- */
+render();
+(async () => {
+  if (!(window.claude && window.claude.use)){ note('Open this page from its claude.ai link to reserve a seat.'); return; }
+  const [db, user, dl] = await Promise.all([claude.use('db'), claude.use('user'), claude.use('downloads')]);
+  S.db = db; S.user = user; S.dl = dl;
+  if (!db){ note('Seat booking isn’t available in this view. Open the page from its claude.ai link while signed in.'); return; }
+  if (user){
+    S.me = await user.id();
+    S.isAdmin = await user.canEdit();
+    S.canWrite = await user.can('data.write');
+  }
+  S.connected = true;
+  const timer = setTimeout(() => {
+    if (!(S.ready.e && S.ready.r)){ S.loadingNote = true; note('Events can’t be reached yet. They’ll appear as soon as the connection returns; what you see may be out of date.'); }
+  }, 10000);
+  const done = () => { if (S.ready.e && S.ready.r){ clearTimeout(timer); if (S.loadingNote){ S.loadingNote = false; note(null); } } };
+  const fail = () => { clearTimeout(timer); note('Live updates stopped. Reload the page to see the latest seats.'); };
+
+  db.collection('events').onSnapshot(snap => {
+    S.events = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    if (!snap.metadata.fromCache) S.ready.e = true; done(); render();
+  }, fail);
+  db.collection('rsvps').onSnapshot(snap => {
+    S.rsvps = new Map(snap.docs.map(d => [d.id, d.data()]));
+    if (!snap.metadata.fromCache) S.ready.r = true; done(); render();
+  }, fail);
+  setInterval(render, 60000);
+  render();
+})();
+})();
+</script>
+</body>
+</html>
+
+</body></html>
